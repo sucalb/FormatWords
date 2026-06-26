@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FormatWords — Chuẩn hóa đề thi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-light: #eef2ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    /* ── Header ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px auto 0;
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      padding: 18px 20px 0;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .card-head p {
+      margin: 4px 0 0;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 16px 20px 20px;
+    }
+
+    /* ── Spec list ── */
+    .spec-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .spec-list li {
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .spec-dot {
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 5px;
+    }
+
+    .spec-list strong {
+      display: block;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      margin-bottom: 1px;
+    }
+
+    .spec-list span {
+      color: var(--muted);
+    }
+
+    /* ── Preview ── */
+    .preview {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .preview-tag {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .preview b { font-weight: bold; }
+
+    .preview-answers {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .preview-answers span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Upload zone ── */
+    .upload-area {
+      position: relative;
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      background: var(--surface-alt);
+      transition: border-color .2s, background .2s;
+    }
+
+    .upload-area:hover .upload-box,
+    .upload-area.drag .upload-box {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .upload-area.has-file .upload-box {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+    }
+
+    .upload-icon svg { width: 22px; height: 22px; }
+
+    .upload-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .upload-box p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-docx { background: #dbeafe; color: #1d4ed8; }
+    .tag-pdf  { background: #fee2e2; color: #b91c1c; }
+
+    /* ── File selected ── */
+    .file-selected {
+      display: none;
+      padding: 16px;
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius);
+      background: var(--primary-light);
+      align-items: center;
+      gap: 12px;
+    }
+
+    .upload-area.has-file .file-selected {
+      display: flex;
+    }
+
+    .file-type {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.625rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .file-type.pdf  { background: #fee2e2; color: #b91c1c; }
+    .file-type.docx { background: #dbeafe; color: #1d4ed8; }
+
+    .file-meta { flex: 1; min-width: 0; }
+
+    .file-meta .name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta .size {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .btn-icon:hover { background: rgba(0,0,0,.06); color: var(--error); }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, opacity .15s;
+    }
+
+    .btn-main {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-main:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-main:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: #f1f5f9; }
+
+    .btn-main.loading { pointer-events: none; opacity: .75; }
+
+    /* ── Status ── */
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .alert.show { display: block; }
+    .alert.ok  { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
+    .alert.err { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+    .alert.inf { background: var(--primary-light); color: var(--primary-dark); border: 1px solid #c7d2fe; }
+
+    .foot {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-badge">Công cụ đề thi</div>
+      <h1>FormatWords</h1>
+      <p>Upload file Word hoặc PDF — tự động chuẩn hóa font, tab đáp án và in đậm câu hỏi.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Định dạng xuất ra</h2>
+          <p>Áp dụng tự động cho mọi file</p>
+        </div>
+        <div class="card-body">
+          <ul class="spec-list">
+            <li>
+              <span class="spec-dot"></span>
+              <div>
+                <strong>Font &amp; trang</strong>
+                <span>Tahoma 11 · Spacing 1 · Margin Narrow · A4</span>
+              </div>
+            </li>
+            <li>
+              <span class="spec-dot"></span>
+              <div>
+                <strong>In đậm</strong>
+                <span>Question / Câu + số · Nhãn A B C D</span>
+              </div>
+            </li>
+            <li>
+              <span class="spec-dot"></span>
+              <div>
+                <strong>Tab đáp án</strong>
+                <span>A 0,5" · B 2" · C 3,5" · D 5" (trên thước Word)</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="preview">
+            <div class="preview-tag">Xem trước</div>
+            <div><b>Question 12.</b> Nội dung câu hỏi?</div>
+            <div class="preview-answers">
+              <span><b>A.</b> Đáp án A</span>
+              <span><b>B.</b> Đáp án B</span>
+              <span><b>C.</b> Đáp án C</span>
+              <span><b>D.</b> Đáp án D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Upload file</h2>
+          <p>Kéo thả hoặc bấm để chọn</p>
+        </div>
+        <div class="card-body">
+          <form id="form">
+            <div class="upload-area" id="upload-area">
+              <input type="file" id="file-input" accept=".docx,.pdf">
+
+              <div class="upload-box" id="upload-box">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <h3>Chọn hoặc kéo thả file</h3>
+                <p>Hỗ trợ .docx và .pdf</p>
+                <div class="tags">
+                  <span class="tag tag-docx">DOCX</span>
+                  <span class="tag tag-pdf">PDF</span>
+                </div>
+              </div>
+
+              <div class="file-selected" id="file-selected">
+                <div class="file-type" id="file-type">PDF</div>
+                <div class="file-meta">
+                  <div class="name" id="file-name"></div>
+                  <div class="size" id="file-size"></div>
+                </div>
+                <button type="button" class="btn-icon" id="btn-clear" title="Xóa">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-main" id="btn-submit" disabled>Chuyển đổi &amp; tải xuống</button>
+              <button type="button" class="btn btn-ghost" id="btn-reset">Chọn lại</button>
+            </div>
+          </form>
+
+          <div class="alert" id="alert"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="foot">FormatWords · Chuẩn hóa đề thi trắc nghiệm</footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const uploadArea = document.getElementById("upload-area");
+    const fileInput = document.getElementById("file-input");
+    const fileType = document.getElementById("file-type");
+    const fileName = document.getElementById("file-name");
+    const fileSize = document.getElementById("file-size");
+    const btnSubmit = document.getElementById("btn-submit");
+    const btnReset = document.getElementById("btn-reset");
+    const btnClear = document.getElementById("btn-clear");
+    const alertBox = document.getElementById("alert");
+
+    let selectedFile = null;
+
+    function fmtSize(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+      return (b / 1048576).toFixed(1) + " MB";
+    }
+
+    function showAlert(msg, type) {
+      if (!msg) { alertBox.className = "alert"; return; }
+      alertBox.className = `alert show ${type}`;
+      alertBox.textContent = msg;
+    }
+
+    function setFile(file) {
+      selectedFile = file;
+      if (file) {
+        uploadArea.classList.add("has-file");
+        fileName.textContent = file.name;
+        fileSize.textContent = fmtSize(file.size);
+        const ext = file.name.split(".").pop().toLowerCase();
+        fileType.textContent = ext.toUpperCase();
+        fileType.className = `file-type ${ext}`;
+      } else {
+        uploadArea.classList.remove("has-file");
+        fileInput.value = "";
+      }
+      btnSubmit.disabled = !file;
+      showAlert("");
+    }
+
+    fileInput.addEventListener("change", () => setFile(fileInput.files[0] || null));
+
+    uploadArea.addEventListener("dragenter", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
+    uploadArea.addEventListener("dragover",  e => { e.preventDefault(); uploadArea.classList.add("drag"); });
+    uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag"));
+    uploadArea.addEventListener("drop", e => {
+      e.preventDefault();
+      uploadArea.classList.remove("drag");
+      const f = e.dataTransfer.files[0];
+      if (f) setFile(f);
+    });
+
+    btnReset.addEventListener("click", () => setFile(null));
+    btnClear.addEventListener("click", e => { e.stopPropagation(); setFile(null); });
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!selectedFile) return;
+
+      btnSubmit.disabled = true;
+      btnSubmit.classList.add("loading");
+      btnSubmit.textContent = "Đang xử lý...";
+      showAlert("Đang đọc và format file...", "inf");
+
+      try {
+        const fd = new FormData();
+        fd.append("file", selectedFile);
+        const res = await fetch("/api/format", { method: "POST", body: fd });
+
+        if (!res.ok) {
+          const text = await res.text();
+          let msg = "Không thể xử lý file.";
+          try {
+            const j = JSON.parse(text);
+            msg = typeof j.detail === "string" ? j.detail
+              : Array.isArray(j.detail) ? j.detail.map(i => i.msg || i).join(", ")
+              : String(j.detail || msg);
+          } catch { if (text) msg = text; }
+          throw new Error(msg);
+        }
+
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const m1 = cd.match(/filename\*=UTF-8''([^;]+)/i);
+        const m2 = cd.match(/filename="([^"]+)"/i);
+        const name = m1 ? decodeURIComponent(m1[1]) : m2 ? m2[1] : "formatted.docx";
+
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+
+        showAlert("Chuyển đổi thành công! File Word đã được tải xuống.", "ok");
+      } catch (err) {
+        showAlert(err.message || "Đã xảy ra lỗi.", "err");
+      } finally {
+        btnSubmit.classList.remove("loading");
+        btnSubmit.textContent = "Chuyển đổi & tải xuống";
+        btnSubmit.disabled = !selectedFile;
+      }
+    });
+  </script>
+</body>
+</html>
