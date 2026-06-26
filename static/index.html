@@ -4,508 +4,1245 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FormatWords — Chuẩn hóa đề thi</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #f0f4f8;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #e2e8f0;
-      --text: #1e293b;
-      --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-dark: #4338ca;
-      --primary-light: #eef2ff;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --error: #dc2626;
-      --error-bg: #fef2f2;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+      --desk: #b8ad9e;
+      --desk-grain: #a89e90;
+      --paper: #fffef8;
+      --paper-warm: #fdf9f0;
+      --ink: #1c1c1c;
+      --ink-light: #484848;
+      --muted: #7a756c;
+      --rule: #d4dde8;
+      --rule-faint: #e8edf3;
+      --margin-red: #e07070;
+      --accent: #2b579a;
+      --accent-hover: #1a4480;
+      --accent-soft: #e8f0fa;
+      --success: #276749;
+      --error: #9b2226;
+    }
+
+    @keyframes sheet-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes stamp-in {
+      from { opacity: 0; transform: rotate(-12deg) scale(1.15); }
+      to   { opacity: 1; transform: rotate(-12deg) scale(1); }
+    }
+
+    @keyframes wind-gust {
+      0%, 88%, 100% {
+        transform: rotate(0deg) translateY(0);
+        transform-origin: bottom left;
+      }
+      91% {
+        transform: rotate(-1.2deg) translateY(-5px) skewX(-0.3deg);
+        box-shadow: 0 8px 28px rgba(0,0,0,.16), 0 28px 56px rgba(0,0,0,.1);
+      }
+      94% {
+        transform: rotate(0.4deg) translateY(-2px);
+      }
+      97% {
+        transform: rotate(-0.3deg) translateY(-1px);
+      }
+    }
+
+    @keyframes scatter-drift {
+      0%, 100% { transform: var(--scatter-base); }
+      50% { transform: var(--scatter-base) translateY(-3px) rotate(calc(var(--scatter-r) + 0.5deg)); }
     }
 
     body {
-      margin: 0;
       min-height: 100vh;
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      font-size: 11pt;
+      color: var(--ink);
+      background-color: var(--desk);
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E"),
+        linear-gradient(160deg, #c4b9aa 0%, #a89e90 45%, #b5aa9c 100%);
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 32px 20px 48px;
-    }
-
-    /* ── Header ── */
-    .hero {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .hero p {
-      margin: 8px auto 0;
-      max-width: 480px;
-      color: var(--muted);
-      font-size: 0.9375rem;
-      line-height: 1.6;
-    }
-
-    /* ── Grid ── */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 768px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-
-    .card-head {
-      padding: 18px 20px 0;
-    }
-
-    .card-head h2 {
-      margin: 0;
-      font-size: 0.9375rem;
-      font-weight: 600;
-    }
-
-    .card-head p {
-      margin: 4px 0 0;
-      font-size: 0.8125rem;
-      color: var(--muted);
-    }
-
-    .card-body {
-      padding: 16px 20px 20px;
-    }
-
-    /* ── Spec list ── */
-    .spec-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .spec-list li {
-      display: flex;
-      gap: 12px;
-      padding: 12px 14px;
-      background: var(--surface-alt);
-      border-radius: 8px;
-      font-size: 0.8125rem;
-      line-height: 1.5;
-    }
-
-    .spec-dot {
-      flex-shrink: 0;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--primary);
-      margin-top: 5px;
-    }
-
-    .spec-list strong {
-      display: block;
-      font-weight: 600;
-      font-size: 0.8125rem;
-      margin-bottom: 1px;
-    }
-
-    .spec-list span {
-      color: var(--muted);
-    }
-
-    /* ── Preview ── */
-    .preview {
-      margin-top: 14px;
-      padding: 14px 16px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: Tahoma, sans-serif;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .preview-tag {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.6875rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 8px;
-    }
-
-    .preview b { font-weight: bold; }
-
-    .preview-answers {
-      margin-top: 4px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0;
-    }
-
-    .preview-answers span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* ── Upload zone ── */
-    .upload-area {
-      position: relative;
-    }
-
-    .upload-area input[type="file"] {
-      position: absolute;
+    /* Retro scattered papers on desk */
+    .desk-scatter {
+      position: fixed;
       inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 2;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
 
-    .upload-box {
-      border: 1.5px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 32px 20px;
-      text-align: center;
-      background: var(--surface-alt);
-      transition: border-color .2s, background .2s;
+    .scatter-paper {
+      position: absolute;
+      background: var(--paper);
+      border: 1px solid #d0c8ba;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+      padding: 10px 12px;
+      opacity: .55;
+      animation: scatter-drift 12s ease-in-out infinite;
     }
 
-    .upload-area:hover .upload-box,
-    .upload-area.drag .upload-box {
-      border-color: var(--primary);
-      background: var(--primary-light);
+    .scatter-paper::before {
+      content: "";
+      position: absolute;
+      left: 14px; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--margin-red);
+      opacity: .35;
     }
 
-    .upload-area.has-file .upload-box {
-      display: none;
+    .scatter-line {
+      height: 3px;
+      background: #e0dcd4;
+      margin: 5px 0 5px 18px;
+      border-radius: 1px;
     }
 
-    .upload-icon {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 12px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      color: var(--primary);
+    .scatter-line.short { width: 55%; }
+    .scatter-line.mid   { width: 75%; }
+    .scatter-line.long  { width: 90%; }
+
+    .scatter-paper.s1 {
+      --scatter-r: -14deg;
+      --scatter-base: rotate(-14deg);
+      width: 130px; height: 170px;
+      top: 8%; left: 2%;
+      animation-duration: 14s;
     }
 
-    .upload-icon svg { width: 22px; height: 22px; }
-
-    .upload-box h3 {
-      margin: 0 0 4px;
-      font-size: 0.9375rem;
-      font-weight: 600;
+    .scatter-paper.s2 {
+      --scatter-r: 8deg;
+      --scatter-base: rotate(8deg);
+      width: 110px; height: 145px;
+      top: 15%; right: 3%;
+      animation-duration: 16s;
+      animation-delay: -4s;
+      background: #faf6ec;
     }
 
-    .upload-box p {
-      margin: 0;
-      font-size: 0.8125rem;
-      color: var(--muted);
+    .scatter-paper.s3 {
+      --scatter-r: -6deg;
+      --scatter-base: rotate(-6deg);
+      width: 95px; height: 120px;
+      bottom: 18%; left: 4%;
+      animation-duration: 18s;
+      animation-delay: -8s;
+      opacity: .4;
     }
 
-    .tags {
+    .scatter-paper.s4 {
+      --scatter-r: 12deg;
+      --scatter-base: rotate(12deg);
+      width: 115px; height: 150px;
+      bottom: 12%; right: 5%;
+      animation-duration: 13s;
+      animation-delay: -2s;
+    }
+
+    .scatter-paper.s5 {
+      --scatter-r: -20deg;
+      --scatter-base: rotate(-20deg);
+      width: 80px; height: 100px;
+      top: 42%; left: -1%;
+      animation-duration: 20s;
+      animation-delay: -6s;
+      opacity: .35;
+    }
+
+    .scatter-paper.s6 {
+      --scatter-r: 5deg;
+      --scatter-base: rotate(5deg);
+      width: 100px; height: 130px;
+      top: 55%; right: 1%;
+      animation-duration: 15s;
+      animation-delay: -10s;
+      opacity: .38;
+    }
+
+    .desk {
+      min-height: 100vh;
+      padding: 36px 20px 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .desk-inner {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* ── Paper texture mixin via class ── */
+    .paper-texture {
+      background-color: var(--paper);
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* ── Letterhead ── */
+    .letterhead {
+      composes: paper-texture;
+      background-color: var(--paper);
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      border: 1px solid #d5cfc3;
+      box-shadow: 0 1px 0 #fff inset, 0 3px 12px rgba(0,0,0,.12), 0 16px 40px rgba(0,0,0,.1);
+      padding: 22px 28px 20px;
+      margin-bottom: 0;
+      position: relative;
+      animation: sheet-in .5s ease both;
+    }
+
+    .letterhead::before {
+      content: "";
+      position: absolute;
+      left: 52px; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--margin-red);
+      opacity: .5;
+      z-index: 1;
+    }
+
+    /* Flat pushpin — matches retro paper palette */
+    .pushpin {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .pushpin::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--margin-red);
+      border: 1px solid #c85858;
+      box-shadow:
+        0 2px 4px rgba(0,0,0,.14),
+        inset 0 2px 3px rgba(255,255,255,.35);
+    }
+
+    .pushpin::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1.5px;
+      height: 7px;
+      background: #9a9590;
+      border-radius: 0 0 1px 1px;
+    }
+
+    .brand-row {
       display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 14px;
-    }
-
-    .tag {
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.6875rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-
-    .tag-docx { background: #dbeafe; color: #1d4ed8; }
-    .tag-pdf  { background: #fee2e2; color: #b91c1c; }
-
-    /* ── File selected ── */
-    .file-selected {
-      display: none;
-      padding: 16px;
-      border: 1.5px solid var(--primary);
-      border-radius: var(--radius);
-      background: var(--primary-light);
       align-items: center;
       gap: 12px;
     }
 
-    .upload-area.has-file .file-selected {
-      display: flex;
-    }
-
-    .file-type {
+    .app-icon {
       width: 42px;
       height: 42px;
-      border-radius: 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(43,87,154,.25);
+    }
+
+    .letterhead-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding-left: 28px;
+    }
+
+    .brand h1 {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .brand-desc {
+      font-size: 10pt;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.55;
+      max-width: 380px;
+    }
+
+    .brand-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .brand-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7.5pt;
+      padding: 3px 8px;
+      border: 1px solid #ccc5b8;
+      background: var(--paper-warm);
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .meta-box {
+      text-align: right;
+      font-size: 9pt;
+      color: var(--muted);
+      line-height: 1.75;
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      background: rgba(255,255,255,.5);
+    }
+
+    .meta-box strong {
+      display: block;
+      font-size: 8pt;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 4px;
+    }
+
+    /* ── Steps ribbon ── */
+    .steps-ribbon {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 14px 0 0;
+      animation: sheet-in .55s .05s ease both;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9pt;
+      color: var(--muted);
+      padding: 0 16px;
+    }
+
+    .step-item + .step-item { border-left: 1px solid #ccc5b8; }
+
+    .step-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 8pt;
+      font-weight: 700;
       display: grid;
       place-items: center;
-      font-size: 0.625rem;
-      font-weight: 800;
-      flex-shrink: 0;
+      background: #fff;
     }
 
-    .file-type.pdf  { background: #fee2e2; color: #b91c1c; }
-    .file-type.docx { background: #dbeafe; color: #1d4ed8; }
-
-    .file-meta { flex: 1; min-width: 0; }
-
-    .file-meta .name {
-      font-size: 0.875rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    /* ── Paper stack wrapper ── */
+    .paper-stack {
+      position: relative;
+      margin-top: 18px;
+      animation: sheet-in .6s .1s ease both, wind-gust 22s ease-in-out 3s infinite;
+      transform-origin: bottom left;
     }
 
-    .file-meta .size {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
+    .paper-stack::before,
+    .paper-stack::after {
+      content: "";
+      position: absolute;
+      left: 6px; right: 6px;
+      height: 100%;
+      background: #f5f0e6;
+      border: 1px solid #d5cfc3;
+      z-index: 0;
     }
 
-    .btn-icon {
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
+    .paper-stack::before { top: 8px; transform: rotate(-.6deg); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .paper-stack::after  { top: 4px; transform: rotate(.35deg); background: #faf7f0; }
+
+    .paper-stack.wind-burst {
+      animation: wind-gust 1.2s ease-in-out !important;
+    }
+
+    .sheet-stack-wrap.wind-burst .sheet {
+      animation: wind-gust 1.4s ease-in-out !important;
+    }
+
+    /* ── Paper tabs ── */
+    .paper-tabs {
+      display: flex;
+      gap: 3px;
+      padding: 0 32px;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .paper-tab {
+      padding: 9px 20px 10px;
+      border: 1px solid #ccc5b8;
+      border-bottom: none;
+      background: linear-gradient(180deg, #ece7de 0%, #e4dfd4 100%);
+      font-family: Tahoma, sans-serif;
+      font-size: 10pt;
       color: var(--muted);
       cursor: pointer;
-      display: grid;
-      place-items: center;
+      border-radius: 5px 5px 0 0;
+      transition: all .18s;
+      position: relative;
+    }
+
+    .paper-tab.active {
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 600;
+      z-index: 5;
+      box-shadow: 0 -2px 0 var(--paper);
+    }
+
+    .paper-tab:hover:not(.active) { background: #e8e3d8; color: var(--ink-light); }
+
+    .paper-tab .tab-icon { margin-right: 5px; opacity: .6; }
+
+    /* ── Main sheet ── */
+    .sheet {
       position: relative;
       z-index: 3;
+      background-color: var(--paper);
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      border: 1px solid #d5cfc3;
+      box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 4px 16px rgba(0,0,0,.14), 0 20px 48px rgba(0,0,0,.1);
+      overflow: hidden;
     }
 
-    .btn-icon:hover { background: rgba(0,0,0,.06); color: var(--error); }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 52px; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--margin-red);
+      opacity: .42;
+      z-index: 2;
+      pointer-events: none;
+    }
 
-    /* ── Actions ── */
-    .actions {
+    /* Hole punches */
+    .holes {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
-      gap: 8px;
-      margin-top: 16px;
+      flex-direction: column;
+      gap: 80px;
+      z-index: 2;
+      pointer-events: none;
     }
+
+    .hole {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--desk-grain);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+    }
+
+    /* Watermark */
+    .watermark {
+      position: absolute;
+      right: 40px;
+      bottom: 60px;
+      font-family: "Source Serif 4", serif;
+      font-size: 4rem;
+      font-weight: 700;
+      color: rgba(43,87,154,.05);
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    /* Ruler */
+    .ruler {
+      height: 30px;
+      background: linear-gradient(180deg, #f0ebe2 0%, #e4ded3 55%, #d8d2c7 100%);
+      border-bottom: 1px solid #b8b0a0;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .ruler-edge {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 52px;
+      background: #ddd7cc;
+      border-right: 1px solid #b8b0a0;
+    }
+
+    .ruler-ticks {
+      position: absolute;
+      left: 52px; right: 0; top: 0; bottom: 0;
+    }
+
+    .ruler-tick {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      background: #999;
+    }
+
+    .ruler-tick.major { height: 12px; background: #666; }
+    .ruler-tick.mid   { height: 8px; }
+    .ruler-tick.minor { height: 5px; opacity: .6; }
+
+    .ruler-label {
+      position: absolute;
+      top: 3px;
+      font-family: Arial, sans-serif;
+      font-size: 7pt;
+      color: #555;
+      transform: translateX(-3px);
+    }
+
+    .ruler-tab-l {
+      position: absolute;
+      bottom: 0;
+      width: 8px; height: 10px;
+      border-left: 1.5px solid var(--accent);
+      transform: translateX(-1px);
+    }
+
+    .ruler-tab-l::after {
+      content: attr(data-label);
+      position: absolute;
+      top: -14px;
+      left: -4px;
+      font-size: 7pt;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: Tahoma, sans-serif;
+    }
+
+    /* Sheet body */
+    .sheet-body {
+      padding: 26px 32px 32px 76px;
+      min-height: 340px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7.5pt;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--rule) 0%, transparent 100%);
+    }
+
+    .mode-note {
+      font-size: 10pt;
+      color: var(--ink-light);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    /* Upload */
+    .upload-area { position: relative; }
+
+    .upload-area input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; z-index: 2;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed #b8b0a0;
+      border-radius: 2px;
+      background-color: #faf8f3;
+      background-image: repeating-linear-gradient(
+        transparent, transparent 23px,
+        var(--rule-faint) 23px, var(--rule-faint) 24px
+      );
+      padding: 28px 20px 32px;
+      text-align: center;
+      transition: all .22s ease;
+      position: relative;
+    }
+
+    .upload-zone::before {
+      content: "";
+      position: absolute;
+      top: 12px; right: 16px;
+      width: 18px; height: 36px;
+      border: 2px solid #ccc5b8;
+      border-radius: 10px 10px 2px 2px;
+      opacity: .5;
+      transform: rotate(8deg);
+    }
+
+    .upload-area:hover .upload-zone,
+    .upload-area.drag .upload-zone {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(43,87,154,.08);
+    }
+
+    .upload-area.has-file .upload-zone { display: none; }
+
+    .upload-icon {
+      width: 44px; height: 44px;
+      margin: 0 auto 12px;
+      color: var(--accent);
+      opacity: .75;
+    }
+
+    .upload-zone strong { display: block; font-size: 11pt; }
+    .upload-zone p { font-size: 10pt; color: var(--muted); margin-top: 5px; }
+
+    .fmt-tags { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+
+    .fmt-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7.5pt;
+      padding: 3px 9px;
+      border: 1px solid #ccc5b8;
+      background: #fff;
+      color: var(--ink-light);
+      transition: transform .15s;
+    }
+
+    .upload-area:hover .fmt-tag { transform: translateY(-1px); }
+
+    .file-row {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+
+    .upload-area.has-file .file-row { display: flex; animation: sheet-in .25s ease; }
+
+    .file-row-icon {
+      width: 40px; height: 40px;
+      border: 1px solid var(--rule);
+      display: grid;
+      place-items: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7pt;
+      font-weight: 600;
+      background: var(--paper-warm);
+    }
+
+    .file-row-info { flex: 1; min-width: 0; }
+    .file-row-info .n { font-size: 10pt; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-row-info .s { font-size: 9pt; color: var(--muted); margin-top: 2px; }
+
+    .btn-x {
+      border: none; background: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 18pt; line-height: 1;
+      padding: 2px 8px; z-index: 3; position: relative;
+      transition: color .15s;
+    }
+
+    .btn-x:hover { color: var(--error); }
+
+    .actions { display: flex; gap: 10px; margin-top: 20px; }
 
     .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 18px;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-family: Tahoma, sans-serif;
+      font-size: 10pt;
+      padding: 10px 22px;
       cursor: pointer;
-      transition: background .15s, opacity .15s;
+      border: 1px solid transparent;
+      transition: all .18s;
+      border-radius: 2px;
     }
 
-    .btn-main {
+    .btn-fill {
       flex: 1;
-      background: var(--primary);
+      background: linear-gradient(180deg, #3470b3 0%, var(--accent) 50%, var(--accent-hover) 100%);
       color: #fff;
+      border-color: var(--accent-hover);
+      box-shadow: 0 2px 6px rgba(43,87,154,.3), 0 1px 0 rgba(255,255,255,.15) inset;
+      font-weight: 600;
     }
 
-    .btn-main:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn-main:disabled { opacity: .5; cursor: not-allowed; }
-
-    .btn-ghost {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn-fill:hover:not(:disabled) {
+      box-shadow: 0 4px 12px rgba(43,87,154,.4), 0 1px 0 rgba(255,255,255,.15) inset;
+      transform: translateY(-1px);
     }
 
-    .btn-ghost:hover { background: #f1f5f9; }
+    .btn-fill:active:not(:disabled) { transform: translateY(0); }
+    .btn-fill:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-fill.loading { opacity: .65; pointer-events: none; }
 
-    .btn-main.loading { pointer-events: none; opacity: .75; }
+    .btn-line {
+      background: linear-gradient(180deg, #fff 0%, #f5f2eb 100%);
+      border-color: #bbb5a8;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,.06);
+    }
 
-    /* ── Status ── */
+    .btn-line:hover { background: #fff; border-color: #999; }
+
     .alert {
       display: none;
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.8125rem;
-      line-height: 1.5;
+      margin-top: 16px;
+      padding: 11px 15px;
+      font-size: 10pt;
+      border: 1px solid;
+      line-height: 1.55;
+      border-radius: 2px;
     }
 
-    .alert.show { display: block; }
-    .alert.ok  { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
-    .alert.err { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
-    .alert.inf { background: var(--primary-light); color: var(--primary-dark); border: 1px solid #c7d2fe; }
+    .alert.show { display: block; animation: sheet-in .3s ease; }
+    .alert.ok  { background: #edf7f0; border-color: #86cba0; color: var(--success); }
+    .alert.err { background: #fde8e8; border-color: #f0a8ae; color: var(--error); }
+    .alert.inf { background: var(--accent-soft); border-color: #93b8e0; color: var(--accent-hover); }
+
+    /* Preview */
+    .preview-block {
+      margin-top: 28px;
+      padding: 18px;
+      background: #fff;
+      border: 1px solid var(--rule);
+      box-shadow: inset 0 1px 4px rgba(0,0,0,.03);
+    }
+
+    .exam-preview {
+      font-family: Tahoma, sans-serif;
+      font-size: 11pt;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .exam-preview .q { font-weight: bold; margin-bottom: 8px; }
+
+    .exam-preview .opts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+    }
+
+    .exam-preview .opts span b { font-weight: bold; }
+
+    .tab-guide {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dotted var(--rule);
+    }
+
+    .tab-guide span {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7pt;
+      color: var(--accent);
+      opacity: .7;
+    }
+
+    /* Spec sheet */
+    .sheet-stack-wrap {
+      position: relative;
+      margin-top: 24px;
+      animation: sheet-in .65s .15s ease both;
+    }
+
+    .sheet-stack-wrap .sheet {
+      transform: rotate(-.25deg);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 24px;
+    }
+
+    .spec-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spec-field label {
+      font-size: 9pt;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .spec-field input,
+    .spec-field select {
+      font-family: Tahoma, sans-serif;
+      font-size: 10pt;
+      padding: 7px 10px;
+      border: 1px solid #ccc5b8;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 2px;
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%;
+    }
+
+    .spec-field input:focus,
+    .spec-field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(43,87,154,.12);
+    }
+
+    .spec-field-group {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px dotted #ccc5b8;
+    }
+
+    .spec-field-group > label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 7.5pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .tab-fields {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .tab-fields .spec-field label::before {
+      content: attr(data-letter) " · ";
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .spec-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .btn-reset-spec {
+      font-family: Tahoma, sans-serif;
+      font-size: 9pt;
+      padding: 6px 14px;
+      border: 1px solid #ccc5b8;
+      background: #f5f2eb;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .btn-reset-spec:hover { background: #fff; color: var(--ink); }
+
+    /* Stamp */
+    .stamp {
+      position: absolute;
+      top: 18px; right: 28px;
+      padding: 6px 14px;
+      border: 3px double var(--accent);
+      color: var(--accent);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: .55;
+      transform: rotate(-12deg);
+      animation: stamp-in .8s .4s ease both;
+      pointer-events: none;
+    }
 
     .foot {
       text-align: center;
       margin-top: 28px;
-      font-size: 0.75rem;
-      color: var(--muted);
+      font-size: 9pt;
+      color: rgba(255,255,255,.45);
+      text-shadow: 0 1px 2px rgba(0,0,0,.2);
+    }
+
+    @media (max-width: 600px) {
+      .letterhead-inner { flex-direction: column; }
+      .meta-box { text-align: left; width: 100%; }
+      .sheet-body { padding-left: 60px; }
+      .exam-preview .opts, .tab-guide { grid-template-columns: 1fr 1fr; gap: 4px; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .steps-ribbon { flex-direction: column; align-items: center; gap: 8px; }
+      .step-item + .step-item { border-left: none; }
+      .tab-fields { grid-template-columns: 1fr 1fr; }
+      .scatter-paper { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero">
-      <div class="hero-badge">Công cụ đề thi</div>
-      <h1>FormatWords</h1>
-      <p>Upload file Word hoặc PDF — tự động chuẩn hóa font, tab đáp án và in đậm câu hỏi.</p>
-    </header>
+  <div class="desk-scatter" aria-hidden="true">
+    <div class="scatter-paper s1"><div class="scatter-line long"></div><div class="scatter-line mid"></div><div class="scatter-line short"></div><div class="scatter-line long"></div><div class="scatter-line mid"></div></div>
+    <div class="scatter-paper s2"><div class="scatter-line mid"></div><div class="scatter-line long"></div><div class="scatter-line short"></div><div class="scatter-line mid"></div></div>
+    <div class="scatter-paper s3"><div class="scatter-line short"></div><div class="scatter-line long"></div><div class="scatter-line mid"></div></div>
+    <div class="scatter-paper s4"><div class="scatter-line long"></div><div class="scatter-line mid"></div><div class="scatter-line long"></div><div class="scatter-line short"></div></div>
+    <div class="scatter-paper s5"><div class="scatter-line mid"></div><div class="scatter-line short"></div></div>
+    <div class="scatter-paper s6"><div class="scatter-line long"></div><div class="scatter-line mid"></div><div class="scatter-line short"></div></div>
+  </div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="card-head">
-          <h2>Định dạng xuất ra</h2>
-          <p>Áp dụng tự động cho mọi file</p>
+  <div class="desk">
+    <div class="desk-inner">
+
+      <div class="letterhead">
+        <div class="pushpin" aria-hidden="true"></div>
+        <div class="letterhead-inner">
+          <div class="brand">
+            <div class="brand-row">
+              <img class="app-icon" src="/static/icon.svg" width="42" height="42" alt="">
+              <h1>Format<em>Words</em></h1>
+            </div>
+            <p class="brand-desc">Đặt tờ đề lên bàn — upload Word, PDF hoặc ảnh chụp, nhận lại file Word chuẩn Tahoma, tab thẳng hàng, in đậm câu hỏi.</p>
+            <div class="brand-tags">
+              <span class="brand-tag">Tahoma 11</span>
+              <span class="brand-tag">A4 Narrow</span>
+              <span class="brand-tag">OCR</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <strong>Tùy chỉnh</strong>
+            Font · cỡ chữ · spacing<br>
+            Margin · tab A B C D<br>
+            Khổ A4 · in đậm tự động
+          </div>
         </div>
-        <div class="card-body">
-          <ul class="spec-list">
-            <li>
-              <span class="spec-dot"></span>
-              <div>
-                <strong>Font &amp; trang</strong>
-                <span>Tahoma 11 · Spacing 1 · Margin Narrow · A4</span>
-              </div>
-            </li>
-            <li>
-              <span class="spec-dot"></span>
-              <div>
-                <strong>In đậm</strong>
-                <span>Question / Câu + số · Nhãn A B C D</span>
-              </div>
-            </li>
-            <li>
-              <span class="spec-dot"></span>
-              <div>
-                <strong>Tab đáp án</strong>
-                <span>A 0,5" · B 2" · C 3,5" · D 5" (trên thước Word)</span>
-              </div>
-            </li>
-          </ul>
+      </div>
 
-          <div class="preview">
-            <div class="preview-tag">Xem trước</div>
-            <div><b>Question 12.</b> Nội dung câu hỏi?</div>
-            <div class="preview-answers">
-              <span><b>A.</b> Đáp án A</span>
-              <span><b>B.</b> Đáp án B</span>
-              <span><b>C.</b> Đáp án C</span>
-              <span><b>D.</b> Đáp án D</span>
+      <div class="steps-ribbon">
+        <div class="step-item"><span class="step-num">1</span> Chọn file</div>
+        <div class="step-item"><span class="step-num">2</span> Chỉnh thông số</div>
+        <div class="step-item"><span class="step-num">3</span> Tải Word</div>
+      </div>
+
+      <div class="paper-stack">
+        <div class="paper-tabs">
+          <button class="paper-tab active" data-mode="document" type="button">
+            <span class="tab-icon">📄</span>Tài liệu (.docx / .pdf)
+          </button>
+          <button class="paper-tab" data-mode="image" type="button">
+            <span class="tab-icon">🖼</span>Hình ảnh (OCR)
+          </button>
+        </div>
+
+        <div class="sheet">
+          <div class="stamp">Formatted</div>
+          <div class="holes"><div class="hole"></div><div class="hole"></div></div>
+          <div class="watermark">A4</div>
+
+          <div class="ruler">
+            <div class="ruler-edge"></div>
+            <div class="ruler-ticks" id="ruler-ticks"></div>
+          </div>
+
+          <div class="sheet-body">
+            <div class="section-label">Upload &amp; chuyển đổi</div>
+            <p class="mode-note" id="mode-note">
+              Chọn file Word hoặc PDF có text. Hệ thống tự nhận diện câu hỏi và căn tab đáp án.
+            </p>
+
+            <form id="form">
+              <div class="upload-area" id="upload-area">
+                <input type="file" id="file-input" accept=".docx,.pdf">
+
+                <div class="upload-zone">
+                  <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M3 20h18a1 1 0 0 0 1-1v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1a1 1 0 0 0 1 1z"/>
+                  </svg>
+                  <strong>Kéo thả file vào đây</strong>
+                  <p id="upload-hint">hoặc bấm để chọn · .docx, .pdf</p>
+                  <div class="fmt-tags" id="fmt-tags">
+                    <span class="fmt-tag">.DOCX</span>
+                    <span class="fmt-tag">.PDF</span>
+                  </div>
+                </div>
+
+                <div class="file-row" id="file-row">
+                  <div class="file-row-icon" id="file-icon">PDF</div>
+                  <div class="file-row-info">
+                    <div class="n" id="file-name"></div>
+                    <div class="s" id="file-size"></div>
+                  </div>
+                  <button type="button" class="btn-x" id="btn-clear" title="Xóa">×</button>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn btn-fill" id="btn-submit" disabled>Chuyển đổi &amp; tải Word</button>
+                <button type="button" class="btn btn-line" id="btn-reset">Chọn lại</button>
+              </div>
+            </form>
+
+            <div class="alert" id="alert"></div>
+
+            <div class="preview-block">
+              <div class="section-label">Xem trước kết quả</div>
+              <div class="exam-preview" id="exam-preview">
+                <div class="q" id="preview-q">Question 12. Nội dung câu hỏi mẫu?</div>
+                <div class="opts" id="preview-opts">
+                  <span><b>A.</b> Đáp án A</span>
+                  <span><b>B.</b> Đáp án B</span>
+                  <span><b>C.</b> Đáp án C</span>
+                  <span><b>D.</b> Đáp án D</span>
+                </div>
+                <div class="tab-guide" id="preview-tabs">
+                  <span>↳ 0,5"</span>
+                  <span>↳ 2"</span>
+                  <span>↳ 3,5"</span>
+                  <span>↳ 5"</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2>Upload file</h2>
-          <p>Kéo thả hoặc bấm để chọn</p>
-        </div>
-        <div class="card-body">
-          <form id="form">
-            <div class="upload-area" id="upload-area">
-              <input type="file" id="file-input" accept=".docx,.pdf">
-
-              <div class="upload-box" id="upload-box">
-                <div class="upload-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                  </svg>
-                </div>
-                <h3>Chọn hoặc kéo thả file</h3>
-                <p>Hỗ trợ .docx và .pdf</p>
-                <div class="tags">
-                  <span class="tag tag-docx">DOCX</span>
-                  <span class="tag tag-pdf">PDF</span>
+      <div class="sheet-stack-wrap">
+        <div class="sheet">
+          <div class="sheet-body" style="min-height:auto; padding-top:22px;">
+            <div class="section-label">Thông số định dạng — tùy chỉnh</div>
+            <form id="spec-form" class="spec-grid" onsubmit="return false">
+              <div class="spec-field">
+                <label for="font_name">Font</label>
+                <select id="font_name" name="font_name">
+                  <option value="Tahoma" selected>Tahoma</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Calibri">Calibri</option>
+                  <option value="Verdana">Verdana</option>
+                </select>
+              </div>
+              <div class="spec-field">
+                <label for="font_size">Cỡ chữ (pt)</label>
+                <input type="number" id="font_size" name="font_size" value="11" min="8" max="24" step="0.5">
+              </div>
+              <div class="spec-field">
+                <label for="line_spacing">Line spacing</label>
+                <input type="number" id="line_spacing" name="line_spacing" value="1" min="0.5" max="3" step="0.1">
+              </div>
+              <div class="spec-field">
+                <label for="margin_cm">Margin (cm)</label>
+                <input type="number" id="margin_cm" name="margin_cm" value="1.27" min="0.5" max="5" step="0.1">
+              </div>
+              <div class="spec-field-group">
+                <label>Tab đáp án (inch trên thước Word)</label>
+                <div class="tab-fields">
+                  <div class="spec-field">
+                    <label for="tab_a" data-letter="A">vị trí</label>
+                    <input type="number" id="tab_a" name="tab_a" value="0.5" min="0" max="7" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="tab_b" data-letter="B">vị trí</label>
+                    <input type="number" id="tab_b" name="tab_b" value="2" min="0" max="7" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="tab_c" data-letter="C">vị trí</label>
+                    <input type="number" id="tab_c" name="tab_c" value="3.5" min="0" max="7" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="tab_d" data-letter="D">vị trí</label>
+                    <input type="number" id="tab_d" name="tab_d" value="5" min="0" max="7" step="0.1">
+                  </div>
                 </div>
               </div>
-
-              <div class="file-selected" id="file-selected">
-                <div class="file-type" id="file-type">PDF</div>
-                <div class="file-meta">
-                  <div class="name" id="file-name"></div>
-                  <div class="size" id="file-size"></div>
-                </div>
-                <button type="button" class="btn-icon" id="btn-clear" title="Xóa">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+              <div class="spec-actions">
+                <button type="button" class="btn-reset-spec" id="btn-reset-spec">↺ Mặc định</button>
               </div>
-            </div>
-
-            <div class="actions">
-              <button type="submit" class="btn btn-main" id="btn-submit" disabled>Chuyển đổi &amp; tải xuống</button>
-              <button type="button" class="btn btn-ghost" id="btn-reset">Chọn lại</button>
-            </div>
-          </form>
-
-          <div class="alert" id="alert"></div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
 
-    <footer class="foot">FormatWords · Chuẩn hóa đề thi trắc nghiệm</footer>
+      <footer class="foot">FormatWords · Giấy vào, Word chuẩn ra.</footer>
+    </div>
   </div>
 
   <script>
+    /* Build ruler ticks */
+    (function buildRuler() {
+      const el = document.getElementById("ruler-ticks");
+      if (!el) return;
+      for (let i = 0; i <= 24; i++) {
+        const pct = (i / 24) * 100;
+        const tick = document.createElement("div");
+        tick.className = "ruler-tick " + (i % 6 === 0 ? "major" : i % 2 === 0 ? "mid" : "minor");
+        tick.style.left = pct + "%";
+        el.appendChild(tick);
+        if (i % 6 === 0 && i > 0) {
+          const lbl = document.createElement("span");
+          lbl.className = "ruler-label";
+          lbl.style.left = pct + "%";
+          lbl.textContent = i / 6;
+          el.appendChild(lbl);
+        }
+      }
+    })();
+
+    function rebuildRulerTabs() {
+      const el = document.getElementById("ruler-ticks");
+      if (!el) return;
+      el.querySelectorAll(".ruler-tab-l").forEach(n => n.remove());
+      const tabs = getSettings();
+      const maxIn = 6;
+      const positions = [
+        { label: "A", val: tabs.tab_a },
+        { label: "B", val: tabs.tab_b },
+        { label: "C", val: tabs.tab_c },
+        { label: "D", val: tabs.tab_d },
+      ];
+      positions.forEach(({ label, val }) => {
+        const pct = Math.min(95, (val / maxIn) * 100);
+        const tab = document.createElement("div");
+        tab.className = "ruler-tab-l";
+        tab.style.left = pct + "%";
+        tab.dataset.label = label;
+        el.appendChild(tab);
+      });
+    }
+
+    const DEFAULTS = {
+      font_name: "Tahoma", font_size: "11", line_spacing: "1",
+      margin_cm: "1.27", tab_a: "0.5", tab_b: "2", tab_c: "3.5", tab_d: "5",
+    };
+
+    function getSettings() {
+      return {
+        font_name: document.getElementById("font_name").value,
+        font_size: document.getElementById("font_size").value,
+        line_spacing: document.getElementById("line_spacing").value,
+        margin_cm: document.getElementById("margin_cm").value,
+        tab_a: parseFloat(document.getElementById("tab_a").value) || 0.5,
+        tab_b: parseFloat(document.getElementById("tab_b").value) || 2,
+        tab_c: parseFloat(document.getElementById("tab_c").value) || 3.5,
+        tab_d: parseFloat(document.getElementById("tab_d").value) || 5,
+      };
+    }
+
+    function updatePreview() {
+      const s = getSettings();
+      const preview = document.getElementById("exam-preview");
+      preview.style.fontFamily = s.font_name + ", sans-serif";
+      preview.style.fontSize = s.font_size + "pt";
+      preview.style.lineHeight = s.line_spacing;
+      const tabGuide = document.getElementById("preview-tabs");
+      tabGuide.innerHTML = [
+        `↳ ${s.tab_a}"`, `↳ ${s.tab_b}"`, `↳ ${s.tab_c}"`, `↳ ${s.tab_d}"`,
+      ].map(t => `<span>${t}</span>`).join("");
+      rebuildRulerTabs();
+    }
+
+    document.getElementById("spec-form").addEventListener("input", updatePreview);
+    document.getElementById("spec-form").addEventListener("change", updatePreview);
+
+    document.getElementById("btn-reset-spec").addEventListener("click", () => {
+      Object.entries(DEFAULTS).forEach(([k, v]) => {
+        const el = document.getElementById(k);
+        if (el) el.value = v;
+      });
+      updatePreview();
+    });
+
+    /* Random extra wind gust on main paper */
+    (function randomWind() {
+      const stack = document.querySelector(".paper-stack");
+      const specSheet = document.querySelector(".sheet-stack-wrap");
+      if (!stack) return;
+      function gust() {
+        stack.classList.add("wind-burst");
+        if (specSheet) specSheet.classList.add("wind-burst");
+        setTimeout(() => {
+          stack.classList.remove("wind-burst");
+          if (specSheet) specSheet.classList.remove("wind-burst");
+        }, 1400);
+        setTimeout(gust, 18000 + Math.random() * 22000);
+      }
+      setTimeout(gust, 10000 + Math.random() * 8000);
+    })();
+
+    updatePreview();
+
+    const MODES = {
+      document: {
+        accept: ".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        hint: "hoặc bấm để chọn · .docx, .pdf",
+        note: "Chọn file Word hoặc PDF có text. Hệ thống tự nhận diện câu hỏi và căn tab đáp án.",
+        tags: '<span class="fmt-tag">.DOCX</span><span class="fmt-tag">.PDF</span>',
+      },
+      image: {
+        accept: ".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,image/*",
+        hint: "hoặc bấm để chọn · .jpg, .png (cần Tesseract OCR)",
+        note: "Upload ảnh chụp đề thi. OCR đọc chữ tiếng Việt & Anh, rồi format như Word chuẩn. Ảnh càng rõ càng tốt.",
+        tags: '<span class="fmt-tag">.JPG</span><span class="fmt-tag">.PNG</span><span class="fmt-tag">.WEBP</span>',
+      },
+    };
+
+    let currentMode = "document";
+    let selectedFile = null;
+
     const form = document.getElementById("form");
     const uploadArea = document.getElementById("upload-area");
     const fileInput = document.getElementById("file-input");
-    const fileType = document.getElementById("file-type");
+    const fileIcon = document.getElementById("file-icon");
     const fileName = document.getElementById("file-name");
     const fileSize = document.getElementById("file-size");
     const btnSubmit = document.getElementById("btn-submit");
     const btnReset = document.getElementById("btn-reset");
     const btnClear = document.getElementById("btn-clear");
     const alertBox = document.getElementById("alert");
-
-    let selectedFile = null;
+    const modeNote = document.getElementById("mode-note");
+    const uploadHint = document.getElementById("upload-hint");
+    const fmtTags = document.getElementById("fmt-tags");
+    const paperTabs = document.querySelectorAll(".paper-tab");
 
     function fmtSize(b) {
       if (b < 1024) return b + " B";
@@ -519,15 +1256,24 @@
       alertBox.textContent = msg;
     }
 
+    function setMode(mode) {
+      currentMode = mode;
+      const c = MODES[mode];
+      fileInput.accept = c.accept;
+      uploadHint.textContent = c.hint;
+      modeNote.textContent = c.note;
+      fmtTags.innerHTML = c.tags;
+      paperTabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+      setFile(null);
+    }
+
     function setFile(file) {
       selectedFile = file;
       if (file) {
         uploadArea.classList.add("has-file");
         fileName.textContent = file.name;
         fileSize.textContent = fmtSize(file.size);
-        const ext = file.name.split(".").pop().toLowerCase();
-        fileType.textContent = ext.toUpperCase();
-        fileType.className = `file-type ${ext}`;
+        fileIcon.textContent = file.name.split(".").pop().toUpperCase();
       } else {
         uploadArea.classList.remove("has-file");
         fileInput.value = "";
@@ -536,16 +1282,16 @@
       showAlert("");
     }
 
+    paperTabs.forEach(tab => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
     fileInput.addEventListener("change", () => setFile(fileInput.files[0] || null));
 
     uploadArea.addEventListener("dragenter", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
-    uploadArea.addEventListener("dragover",  e => { e.preventDefault(); uploadArea.classList.add("drag"); });
+    uploadArea.addEventListener("dragover", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
     uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag"));
     uploadArea.addEventListener("drop", e => {
       e.preventDefault();
       uploadArea.classList.remove("drag");
-      const f = e.dataTransfer.files[0];
-      if (f) setFile(f);
+      if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
     });
 
     btnReset.addEventListener("click", () => setFile(null));
@@ -557,12 +1303,14 @@
 
       btnSubmit.disabled = true;
       btnSubmit.classList.add("loading");
-      btnSubmit.textContent = "Đang xử lý...";
-      showAlert("Đang đọc và format file...", "inf");
+      btnSubmit.textContent = currentMode === "image" ? "Đang OCR..." : "Đang xử lý...";
+      showAlert(currentMode === "image" ? "Đang nhận dạng chữ từ ảnh..." : "Đang format file...", "inf");
 
       try {
         const fd = new FormData();
         fd.append("file", selectedFile);
+        const settings = getSettings();
+        Object.entries(settings).forEach(([k, v]) => fd.append(k, v));
         const res = await fetch("/api/format", { method: "POST", body: fd });
 
         if (!res.ok) {
@@ -589,12 +1337,12 @@
         a.click();
         URL.revokeObjectURL(a.href);
 
-        showAlert("Chuyển đổi thành công! File Word đã được tải xuống.", "ok");
+        showAlert("Xong! File Word đã được tải xuống.", "ok");
       } catch (err) {
         showAlert(err.message || "Đã xảy ra lỗi.", "err");
       } finally {
         btnSubmit.classList.remove("loading");
-        btnSubmit.textContent = "Chuyển đổi & tải xuống";
+        btnSubmit.textContent = "Chuyển đổi & tải Word";
         btnSubmit.disabled = !selectedFile;
       }
     });

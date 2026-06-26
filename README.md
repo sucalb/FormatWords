@@ -1,6 +1,6 @@
 # FormatWords
 
-**FormatWords** là công cụ web giúp tự động chuẩn hóa đề thi trắc nghiệm từ file **Word (.docx)** hoặc **PDF** sang định dạng Word thống nhất — tiết kiệm thời gian chỉnh tab, font và in đậm thủ công.
+**FormatWords** là công cụ web giúp tự động chuẩn hóa đề thi trắc nghiệm từ file **Word (.docx)**, **PDF** hoặc **hình ảnh** sang định dạng Word thống nhất — tiết kiệm thời gian chỉnh tab, font và in đậm thủ công.
 
 Phù hợp cho giáo viên, người biên soạn đề, hoặc bất kỳ ai cần format nhanh đề khảo sát, đề ôn tập, đề thi tiếng Anh/Việt.
 
@@ -8,7 +8,8 @@ Phù hợp cho giáo viên, người biên soạn đề, hoặc bất kỳ ai c�
 
 ## Tính năng
 
-- Upload file **.docx** hoặc **.pdf** qua giao diện web
+- Upload file **.docx**, **.pdf** hoặc **ảnh** (.jpg, .png, .webp…) qua giao diện web
+- **OCR** đọc chữ từ ảnh chụp đề thi (tiếng Việt + Anh)
 - Tự động xuất file Word (`.docx`) đã được format sẵn
 - Nhận diện câu hỏi dạng `Question 12.`, `Câu 1.`, `1.`
 - Gom đáp án A/B/C/D (kể cả khi PDF tách rời nhiều dòng) thành một dòng tab chuẩn
@@ -41,6 +42,7 @@ Question 12.
 
 - Python **3.10+**
 - Windows / macOS / Linux
+- **[Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki)** (chỉ cần khi dùng tính năng ảnh) — cài thêm gói **Vietnamese** và **English**
 
 ---
 
@@ -51,8 +53,12 @@ Question 12.
 git clone https://github.com/sucalb/FormatWords.git
 cd FormatWords
 
-# Cài dependencies
+# Cài dependencies Python
 python -m pip install -r requirements.txt
+
+# (Tuỳ chọn) Cài Tesseract OCR cho tính năng ảnh — Windows:
+# Tải tại https://github.com/UB-Mannheim/tesseract/wiki
+# Tick Vietnamese + English khi cài
 ```
 
 ---
@@ -76,15 +82,17 @@ Mở trình duyệt tại: **http://127.0.0.1:8000**
 ## Hướng dẫn sử dụng
 
 1. Mở trang web FormatWords
-2. **Kéo thả** hoặc **bấm chọn** file `.docx` / `.pdf`
-3. Bấm **Chuyển đổi & tải xuống**
-4. Mở file Word vừa tải (`*_formatted.docx`) bằng Microsoft Word
+2. Chọn tab **Tài liệu** (.docx / .pdf) hoặc **Hình ảnh** (OCR)
+3. **Kéo thả** hoặc **bấm chọn** file
+4. Bấm **Chuyển đổi & tải xuống**
+5. Mở file Word vừa tải (`*_formatted.docx`) bằng Microsoft Word
 
 ### Mẹo để kết quả tốt nhất
 
 - File Word nên có câu hỏi dạng `Question 1.`, `Câu 1.` hoặc `1.`
 - Đáp án nên có nhãn `A.`, `B.`, `C.`, `D.` (hoặc `A)`, `B)`…)
-- File **PDF scan/ảnh** (không có text) sẽ không xử lý được — cần OCR hoặc chuyển sang `.docx` trước
+- Ảnh chụp nên **rõ nét, đủ sáng**, chữ không bị nghiêng hoặc mờ
+- PDF scan không có text → dùng tab **Hình ảnh** thay vì PDF
 - File `.doc` cũ: mở bằng Word → **Save As → .docx** rồi upload lại
 
 ---
@@ -94,7 +102,8 @@ Mở trình duyệt tại: **http://127.0.0.1:8000**
 ```
 FormatWords/
 ├── app/
-│   ├── formatter.py   # Logic đọc PDF/Word và tạo file chuẩn
+│   ├── formatter.py   # Logic đọc PDF/Word/ảnh và tạo file chuẩn
+│   ├── ocr.py         # OCR đọc chữ từ hình ảnh
 │   └── main.py        # API FastAPI (upload / download)
 ├── static/
 │   └── index.html     # Giao diện web
