@@ -1,285 +1,341 @@
-"""Convert Word/PDF/image content into a formatted exam-style Word document."""
+"""Render a parsed exam into a formatted Word document."""
 
 from __future__ import annotations
 
 import io
-import re
-from pathlib import Path
+from typing import List, Optional, Sequence, Tuple
 
-import fitz
 from docx import Document
-from docx.enum.text import WD_LINE_SPACING, WD_TAB_ALIGNMENT
+from docx.enum.section import WD_ORIENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt
 from docx.text.paragraph import Paragraph
 
-from app.ocr import IMAGE_SUFFIXES, extract_text_from_image
+from app.parser import Answer, Block
+from app.richtext import Span, plain
 from app.settings import FormatSettings
 
-PAGE_WIDTH = Cm(21.0)
-PAGE_HEIGHT = Cm(29.7)
+ALIGNMENT_MAP = {
+    "left": WD_ALIGN_PARAGRAPH.LEFT,
+    "center": WD_ALIGN_PARAGRAPH.CENTER,
+    "right": WD_ALIGN_PARAGRAPH.RIGHT,
+    "justify": WD_ALIGN_PARAGRAPH.JUSTIFY,
+}
 
-QUESTION_PATTERNS = (
-    re.compile(
-        r"^(?P<prefix>Question\s+(?P<num>\d+))[\.\):]?\s*(?P<rest>.*)$",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"^(?P<prefix>C[âa]u\s*(?P<num>\d+))[\.\):]?\s*(?P<rest>.*)$",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"^(?P<prefix>(?P<num>\d+))[\.\):]\s*(?P<rest>.*)$",
-    ),
-)
-
-ANSWER_TOKEN = re.compile(
-    r"(?P<label>[ABCD])\s*[\.\):]\s*(?P<text>.*?)(?=(?:\s+[ABCD]\s*[\.\):])|$)",
-    re.IGNORECASE,
-)
-
-ANSWER_LINE_START = re.compile(
-    r"^([ABCD])\s*[\.\):]\s*(.+)$",
-    re.IGNORECASE,
-)
+# Average glyph width as a fraction of point size, used to pick a column count.
+CHAR_WIDTH_RATIO = 0.52
+AUTO_LEFT_OFFSET_IN = 0.35
 
 
-def extract_text_from_pdf(data: bytes) -> list[str]:
-    doc = fitz.open(stream=data, filetype="pdf")
-    lines: list[str] = []
-    try:
-        for page in doc:
-            text = page.get_text("text")
-            for raw_line in text.splitlines():
-                line = raw_line.strip()
-                if line:
-                    lines.append(line)
-    finally:
-        doc.close()
-    return lines
-
-
-def extract_text_from_docx(data: bytes) -> list[str]:
-    doc = Document(io.BytesIO(data))
-    lines: list[str] = []
-    for paragraph in doc.paragraphs:
-        text = paragraph.text.strip()
-        if text:
-            lines.append(text)
-    return lines
-
-
-def extract_lines(path: Path, data: bytes) -> list[str]:
-    suffix = path.suffix.lower()
-    if suffix in IMAGE_SUFFIXES:
-        return extract_text_from_image(data)
-    if suffix == ".pdf":
-        return extract_text_from_pdf(data)
-    if suffix in {".docx", ".doc"}:
-        if suffix == ".doc":
-            raise ValueError("File .doc cũ không được hỗ trợ. Vui lòng lưu lại thành .docx.")
-        return extract_text_from_docx(data)
-    raise ValueError("Chỉ hỗ trợ file .docx, .pdf hoặc ảnh (.jpg, .png, .webp…).")
-
-
-def _tab_stops(settings: FormatSettings) -> list[Inches]:
-    return [
-        Inches(settings.tab_a_in),
-        Inches(settings.tab_b_in),
-        Inches(settings.tab_c_in),
-        Inches(settings.tab_d_in),
-    ]
+def answer_label_text(label: str, style: str) -> str:
+    if style == "paren":
+        return "{})".format(label)
+    if style == "bracket":
+        return "({})".format(label)
+    return "{}.".format(label)
 
 
 def _configure_document(doc: Document, settings: FormatSettings) -> None:
-    margin = Cm(settings.margin_cm)
+    width_cm, height_cm = settings.page_dimensions
     section = doc.sections[0]
-    section.page_width = PAGE_WIDTH
-    section.page_height = PAGE_HEIGHT
-    section.top_margin = margin
-    section.bottom_margin = margin
-    section.left_margin = margin
-    section.right_margin = margin
+    if settings.orientation == "landscape":
+        section.orientation = WD_ORIENT.LANDSCAPE
+    section.page_width = Cm(width_cm)
+    section.page_height = Cm(height_cm)
+    section.top_margin = Cm(settings.margin_top_cm)
+    section.bottom_margin = Cm(settings.margin_bottom_cm)
+    section.left_margin = Cm(settings.margin_left_cm)
+    section.right_margin = Cm(settings.margin_right_cm)
 
     normal = doc.styles["Normal"]
     normal.font.name = settings.font_name
     normal.font.size = Pt(settings.font_size_pt)
     normal.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    r_fonts = normal.element.get_or_add_rPr().get_or_add_rFonts()
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        r_fonts.set(qn(attr), settings.font_name)
 
     doc_settings = doc.settings.element
     default_tab = doc_settings.find(qn("w:defaultTabStop"))
     if default_tab is None:
         default_tab = OxmlElement("w:defaultTabStop")
         doc_settings.append(default_tab)
-    default_tab.set(qn("w:val"), "7200")
+    default_tab.set(qn("w:val"), "720")
 
 
 def _configure_paragraph(
     paragraph: Paragraph,
     settings: FormatSettings,
     *,
-    with_answer_tabs: bool = False,
+    alignment: str = "left",
+    indent_cm: float = 0.0,
+    first_line_cm: float = 0.0,
+    tab_positions: Optional[Sequence[float]] = None,
+    space_after_pt: Optional[float] = None,
 ) -> None:
     fmt = paragraph.paragraph_format
-    fmt.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    fmt.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
     fmt.line_spacing = settings.line_spacing
-    fmt.space_before = Pt(0)
-    fmt.space_after = Pt(0)
-    fmt.left_indent = Pt(0)
-    fmt.first_line_indent = Pt(0)
+    fmt.space_before = Pt(settings.space_before_pt)
+    fmt.space_after = Pt(settings.space_after_pt if space_after_pt is None else space_after_pt)
+    fmt.left_indent = Cm(indent_cm)
+    fmt.first_line_indent = Cm(first_line_cm)
+    fmt.alignment = ALIGNMENT_MAP.get(alignment, WD_ALIGN_PARAGRAPH.LEFT)
     fmt.tab_stops.clear_all()
-    if with_answer_tabs:
-        for position in _tab_stops(settings):
-            fmt.tab_stops.add_tab_stop(position, WD_TAB_ALIGNMENT.LEFT)
+    for position in tab_positions or ():
+        fmt.tab_stops.add_tab_stop(Inches(position))
 
 
-def _add_run(paragraph: Paragraph, text: str, settings: FormatSettings, *, bold: bool = False) -> None:
+def _add_run(
+    paragraph: Paragraph,
+    text: str,
+    settings: FormatSettings,
+    *,
+    bold: bool = False,
+    italic: bool = False,
+    underline: bool = False,
+) -> None:
+    if not text:
+        return
     run = paragraph.add_run(text)
     run.font.name = settings.font_name
     run.font.size = Pt(settings.font_size_pt)
     run.bold = bold
-    r_pr = run._element.get_or_add_rPr()
-    r_fonts = r_pr.get_or_add_rFonts()
-    r_fonts.set(qn("w:ascii"), settings.font_name)
-    r_fonts.set(qn("w:hAnsi"), settings.font_name)
-    r_fonts.set(qn("w:eastAsia"), settings.font_name)
+    run.italic = italic
+    run.underline = underline
+    r_fonts = run._element.get_or_add_rPr().get_or_add_rFonts()
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        r_fonts.set(qn(attr), settings.font_name)
 
 
-def _parse_question(line: str) -> tuple[str, str] | None:
-    for pattern in QUESTION_PATTERNS:
-        match = pattern.match(line)
-        if not match:
-            continue
-        prefix = match.group("prefix").strip()
-        if not prefix.endswith((".", ":", ")")):
-            prefix = f"{prefix}."
-        rest = match.group("rest").strip()
-        return prefix, rest
-    return None
+def _add_rich(
+    paragraph: Paragraph,
+    spans: Sequence[Span],
+    settings: FormatSettings,
+    *,
+    force_bold: bool = False,
+) -> None:
+    keep = settings.keep_source_formatting
+    for span in spans:
+        _add_run(
+            paragraph,
+            span.text,
+            settings,
+            bold=force_bold or (keep and span.bold),
+            italic=keep and span.italic,
+            underline=keep and span.underline,
+        )
 
 
-def _parse_answers(text: str) -> list[tuple[str, str]]:
-    if not text.strip():
-        return []
-    answers: list[tuple[str, str]] = []
-    seen: set[str] = set()
-    for match in ANSWER_TOKEN.finditer(text):
-        label = match.group("label").upper()
-        if label in seen:
-            continue
-        seen.add(label)
-        answers.append((label, match.group("text").strip()))
-    return answers
+def _answer_layout(answers: Sequence[Answer], settings: FormatSettings) -> Tuple[int, List[float]]:
+    """Pick a column count and the tab stops that keep the columns aligned."""
+    manual = {
+        1: [settings.tab_a_in],
+        2: [settings.tab_a_in, settings.tab_c_in],
+        4: [settings.tab_a_in, settings.tab_b_in, settings.tab_c_in, settings.tab_d_in],
+    }
+    if settings.answer_columns in manual:
+        columns = settings.answer_columns
+        if columns == 4 and len(answers) < 4:
+            columns = max(1, len(answers))
+            return columns, manual.get(columns, manual[1])[:columns]
+        return columns, manual[columns][:columns]
+    if settings.answer_columns == 3:
+        step = (settings.usable_width_in - AUTO_LEFT_OFFSET_IN) / 3
+        return 3, [AUTO_LEFT_OFFSET_IN + i * step for i in range(3)]
+
+    # Auto: widest answer decides how many fit on one line.
+    longest = 0
+    for answer in answers:
+        label = answer_label_text(answer.label, settings.answer_label_style)
+        longest = max(longest, len(label) + 1 + len(plain(answer.content)))
+    char_width = settings.font_size_pt * CHAR_WIDTH_RATIO / 72
+    needed = (longest + 2) * char_width
+    usable = settings.usable_width_in - AUTO_LEFT_OFFSET_IN
+
+    columns = 1
+    for candidate in (4, 2):
+        if candidate <= len(answers) and needed * candidate <= usable:
+            columns = candidate
+            break
+    step = usable / columns
+    return columns, [AUTO_LEFT_OFFSET_IN + i * step for i in range(columns)]
 
 
-def _add_question_paragraph(doc: Document, prefix: str, rest: str, settings: FormatSettings) -> None:
+def _question_label(block: Block, settings: FormatSettings, ordinal: int) -> str:
+    number = block.number
+    if settings.renumber or number is None:
+        number = settings.start_number + ordinal
+
+    if settings.label_style == "question":
+        return "Question {}.".format(number)
+    if settings.label_style == "cau":
+        return "Câu {}.".format(number)
+    if settings.label_style == "number":
+        return "{}.".format(number)
+
+    label = block.label or "{}.".format(number)
+    if settings.renumber:
+        import re as _re
+
+        label = _re.sub(r"\d+", str(number), label, count=1)
+    return label
+
+
+def _add_question(doc: Document, block: Block, settings: FormatSettings, ordinal: int) -> None:
     paragraph = doc.add_paragraph()
-    _configure_paragraph(paragraph, settings)
-    _add_run(paragraph, prefix if prefix.endswith(" ") else f"{prefix} ", settings, bold=True)
-    if rest:
-        _add_run(paragraph, rest, settings)
+    _configure_paragraph(
+        paragraph,
+        settings,
+        alignment=settings.question_alignment,
+        indent_cm=settings.question_indent_cm,
+        first_line_cm=settings.first_line_indent_cm,
+    )
+    label = _question_label(block, settings, ordinal)
+    _add_run(paragraph, label + " ", settings, bold=settings.bold_question_label)
+    _add_rich(paragraph, block.content, settings, force_bold=settings.bold_question_text)
 
-
-def _add_answer_line(doc: Document, answers: list[tuple[str, str]], settings: FormatSettings) -> None:
-    ordered = sorted(answers, key=lambda item: item[0])
-    paragraph = doc.add_paragraph()
-    _configure_paragraph(paragraph, settings, with_answer_tabs=True)
-
-    for label, text in ordered:
-        paragraph.add_run("\t")
-        _add_run(paragraph, f"{label}.", settings, bold=True)
-        if text:
-            _add_run(paragraph, f" {text}", settings)
-
-
-def _add_plain_paragraph(doc: Document, text: str, settings: FormatSettings) -> None:
-    paragraph = doc.add_paragraph()
-    _configure_paragraph(paragraph, settings)
-    _add_run(paragraph, text, settings)
-
-
-def _flush_answers(doc: Document, pending: dict[str, str], settings: FormatSettings) -> None:
-    if not pending:
+    if not block.answers:
         return
-    answers = [(label, pending[label]) for label in sorted(pending)]
-    _add_answer_line(doc, answers, settings)
-    pending.clear()
+
+    columns, positions = _answer_layout(block.answers, settings)
+    rows = [block.answers[i : i + columns] for i in range(0, len(block.answers), columns)]
+
+    for row_index, row in enumerate(rows):
+        is_last = row_index == len(rows) - 1
+        paragraph = doc.add_paragraph()
+        _configure_paragraph(
+            paragraph,
+            settings,
+            alignment=settings.answer_alignment,
+            indent_cm=settings.answer_indent_cm,
+            tab_positions=positions,
+            space_after_pt=(settings.space_after_pt + settings.question_gap_pt) if is_last else None,
+        )
+        for answer in row:
+            paragraph.add_run("\t")
+            highlight = settings.mark_correct_answer and answer.correct
+            _add_run(
+                paragraph,
+                answer_label_text(answer.label, settings.answer_label_style),
+                settings,
+                bold=settings.bold_answer_label or highlight,
+                underline=highlight,
+            )
+            if plain(answer.content):
+                _add_run(paragraph, " ", settings)
+                _add_rich(paragraph, answer.content, settings, force_bold=highlight)
 
 
-def _is_answer_fragment(line: str) -> bool:
-    return bool(ANSWER_LINE_START.match(line) or _parse_answers(line))
+def _add_text_block(doc: Document, block: Block, settings: FormatSettings) -> None:
+    paragraph = doc.add_paragraph()
+    _configure_paragraph(
+        paragraph,
+        settings,
+        alignment=settings.text_alignment,
+        first_line_cm=settings.first_line_indent_cm,
+    )
+    _add_rich(paragraph, block.content, settings)
 
 
-def build_formatted_document(lines: list[str], settings: FormatSettings) -> Document:
+def _add_field(paragraph: Paragraph, instruction: str, settings: FormatSettings) -> None:
+    run = paragraph.add_run()
+    run.font.name = settings.font_name
+    run.font.size = Pt(max(8.0, settings.font_size_pt - 1))
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), instruction)
+    inner = OxmlElement("w:r")
+    text = OxmlElement("w:t")
+    text.text = "1"
+    inner.append(text)
+    field.append(inner)
+    paragraph._p.append(field)
+
+
+def _configure_header_footer(doc: Document, settings: FormatSettings) -> None:
+    section = doc.sections[0]
+
+    header_parts = [part for part in (settings.header_text, settings.exam_code and "Mã đề: " + settings.exam_code) if part]
+    if header_parts:
+        paragraph = section.header.paragraphs[0]
+        paragraph.text = ""
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _add_run(paragraph, "   ·   ".join(header_parts), settings, bold=True)
+
+    if settings.footer_text or settings.show_page_numbers:
+        paragraph = section.footer.paragraphs[0]
+        paragraph.text = ""
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if settings.footer_text:
+            _add_run(paragraph, settings.footer_text, settings)
+        if settings.show_page_numbers:
+            if settings.footer_text:
+                _add_run(paragraph, "   ·   ", settings)
+            _add_run(paragraph, "Trang ", settings)
+            _add_field(paragraph, " PAGE ", settings)
+            _add_run(paragraph, "/", settings)
+            _add_field(paragraph, " NUMPAGES ", settings)
+
+
+def _add_answer_key(doc: Document, blocks: Sequence[Block], settings: FormatSettings) -> None:
+    questions = [b for b in blocks if b.kind == "question"]
+    keyed = [
+        (
+            _question_label(block, settings, index),
+            next((a.label for a in block.answers if a.correct), "—"),
+        )
+        for index, block in enumerate(questions)
+    ]
+    if not keyed:
+        return
+
+    doc.add_page_break()
+    heading = doc.add_paragraph()
+    _configure_paragraph(heading, settings, alignment="center")
+    title = "ĐÁP ÁN"
+    if settings.exam_code:
+        title += " — MÃ ĐỀ " + settings.exam_code
+    _add_run(heading, title, settings, bold=True)
+
+    columns = 6
+    rows = (len(keyed) + columns - 1) // columns
+    table = doc.add_table(rows=rows * 2, cols=columns)
+    table.style = "Table Grid"
+
+    for index, (label, answer) in enumerate(keyed):
+        row = (index // columns) * 2
+        column = index % columns
+        question_cell = table.cell(row, column)
+        answer_cell = table.cell(row + 1, column)
+        for cell, text, bold in ((question_cell, label, False), (answer_cell, answer, True)):
+            paragraph = cell.paragraphs[0]
+            paragraph.text = ""
+            _configure_paragraph(paragraph, settings, alignment="center")
+            _add_run(paragraph, text, settings, bold=bold)
+
+
+def build_document(blocks: Sequence[Block], settings: FormatSettings) -> Document:
     doc = Document()
     _configure_document(doc, settings)
+    _configure_header_footer(doc, settings)
 
-    pending_answers: dict[str, str] = {}
-    index = 0
+    ordinal = 0
+    for block in blocks:
+        if block.kind == "question":
+            _add_question(doc, block, settings, ordinal)
+            ordinal += 1
+        else:
+            _add_text_block(doc, block, settings)
 
-    while index < len(lines):
-        line = lines[index].strip()
-        if not line:
-            index += 1
-            continue
+    if settings.include_answer_key:
+        _add_answer_key(doc, blocks, settings)
 
-        question = _parse_question(line)
-        if question:
-            _flush_answers(doc, pending_answers, settings)
-            prefix, rest = question
-            inline_answers = _parse_answers(rest)
-            if inline_answers:
-                question_text = rest
-                for label, _ in inline_answers:
-                    pos = re.search(rf"\b{label}\s*[\.\):]", question_text, re.IGNORECASE)
-                    if pos:
-                        question_text = question_text[: pos.start()].strip()
-                        break
-                _add_question_paragraph(doc, prefix, question_text, settings)
-                for label, text in inline_answers:
-                    pending_answers[label] = text
-                if len(pending_answers) >= 2:
-                    _flush_answers(doc, pending_answers, settings)
-            else:
-                _add_question_paragraph(doc, prefix, rest, settings)
-            index += 1
-            continue
-
-        answers_in_line = _parse_answers(line)
-        if answers_in_line:
-            for label, text in answers_in_line:
-                pending_answers[label] = text
-            if len(pending_answers) >= 4:
-                _flush_answers(doc, pending_answers, settings)
-            index += 1
-            continue
-
-        if pending_answers and not _is_answer_fragment(line):
-            _flush_answers(doc, pending_answers, settings)
-
-        _add_plain_paragraph(doc, line, settings)
-        index += 1
-
-    _flush_answers(doc, pending_answers, settings)
     return doc
 
 
-def format_file(path: Path, data: bytes, settings: FormatSettings | None = None) -> bytes:
-    cfg = settings or FormatSettings()
-    lines = extract_lines(path, data)
-    if not lines:
-        if path.suffix.lower() == ".pdf":
-            raise ValueError(
-                "PDF không có text để đọc (có thể là file scan/ảnh). "
-                "Hãy chụp ảnh hoặc chuyển sang .docx trước."
-            )
-        if path.suffix.lower() in IMAGE_SUFFIXES:
-            raise ValueError(
-                "Không đọc được chữ từ ảnh. Kiểm tra chất lượng ảnh hoặc cài Tesseract OCR."
-            )
-        raise ValueError("Không đọc được nội dung từ file đã upload.")
-    doc = build_formatted_document(lines, cfg)
+def render(blocks: Sequence[Block], settings: FormatSettings) -> bytes:
     buffer = io.BytesIO()
-    doc.save(buffer)
+    build_document(blocks, settings).save(buffer)
     return buffer.getvalue()

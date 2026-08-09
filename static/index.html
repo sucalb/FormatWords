@@ -920,6 +920,278 @@
       .tab-fields { grid-template-columns: 1fr 1fr; }
       .scatter-paper { display: none; }
     }
+
+    /* ── Accessibility & motion ─────────────────────────────── */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+      .scatter-paper { animation: none; }
+    }
+
+    /* ── Stepper ────────────────────────────────────────────── */
+    .step-item {
+      transition: color .2s ease, opacity .2s ease;
+      opacity: .55;
+    }
+    .step-item.active { opacity: 1; color: var(--ink); font-weight: 600; }
+    .step-item.done { opacity: .85; }
+    .step-item.active .step-num {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .step-item.done .step-num { background: #cfe0f5; border-color: #9dbde4; }
+
+    /* ── Tabs / panels ──────────────────────────────────────── */
+    .paper-tab[aria-selected="true"] { }
+    .panel[hidden] { display: none !important; }
+
+    /* ── Chips & status ─────────────────────────────────────── */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8.5pt; letter-spacing: .04em;
+      padding: 5px 10px; border-radius: 3px;
+      background: var(--paper-warm); border: 1px solid #d8d2c6; color: var(--ink-light);
+    }
+    .chip b { font-weight: 600; color: var(--ink); }
+    .chip.ok   { background: #edf7f0; border-color: #86cba0; color: var(--success); }
+    .chip.warn { background: #fdf3e3; border-color: #e0b878; color: #8a5a12; }
+    .chip.err  { background: #fde8e8; border-color: #f0a8ae; color: var(--error); }
+
+    .ocr-status {
+      display: none; margin-top: 12px; padding: 10px 12px;
+      border-left: 3px solid #e0b878; background: #fdf3e3;
+      font-size: 9.5pt; color: #8a5a12; border-radius: 0 3px 3px 0;
+    }
+    .ocr-status.show { display: block; }
+    .ocr-status a { color: #7a4d0a; }
+
+    /* ── Toolbar & small buttons ────────────────────────────── */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; margin-top: 16px;
+    }
+    .toolbar .spacer { flex: 1 1 auto; }
+
+    .btn-mini {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8.5pt; letter-spacing: .04em;
+      padding: 6px 11px; border-radius: 3px; cursor: pointer; white-space: nowrap;
+      background: var(--paper-warm); border: 1px solid #cfc8ba; color: var(--ink-light);
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .btn-mini:hover { background: #fff; color: var(--ink); border-color: #9c9384; }
+    .btn-mini.active { background: var(--accent-soft); border-color: #93b8e0; color: var(--accent-hover); }
+    .btn-mini:disabled { opacity: .45; cursor: not-allowed; }
+
+    .btn-fill.wide { flex: 1 1 240px; }
+
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      margin-right: 7px; vertical-align: -1px;
+      border: 2px solid rgba(255,255,255,.45);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress {
+      height: 3px; margin-top: 12px; border-radius: 2px;
+      background: #e5e0d5; overflow: hidden; display: none;
+    }
+    .progress.show { display: block; }
+    .progress i {
+      display: block; height: 100%; width: 40%;
+      background: var(--accent);
+      animation: slide 1.1s ease-in-out infinite;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
+    }
+
+    /* ── Review list ────────────────────────────────────────── */
+    .review-meta {
+      font-size: 9.5pt; color: var(--muted); margin: 10px 0 4px;
+    }
+
+    .review-list {
+      margin-top: 14px;
+      max-height: 620px; overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+    }
+    .review-list::-webkit-scrollbar { width: 8px; }
+    .review-list::-webkit-scrollbar-thumb { background: #cfc8ba; border-radius: 4px; }
+
+    .q-card, .t-card {
+      border: 1px solid var(--rule-faint);
+      border-left: 3px solid var(--rule);
+      background: rgba(255,255,255,.55);
+      border-radius: 0 3px 3px 0;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .q-card.warn { border-left-color: #e0b878; background: #fdfaf3; }
+    .t-card { border-left-color: #ddd7cb; background: rgba(253,249,240,.5); }
+
+    .q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .q-head .idx {
+      font-family: "IBM Plex Mono", monospace; font-size: 8pt;
+      color: var(--muted); min-width: 26px;
+    }
+    .q-warn {
+      font-size: 8.5pt; color: #8a5a12; margin: 0 0 8px 34px;
+    }
+
+    .q-card input[type="text"], .q-card textarea,
+    .t-card input[type="text"] {
+      width: 100%; font-family: inherit; font-size: 10pt;
+      color: var(--ink); background: #fff;
+      border: 1px solid #ddd7cb; border-radius: 3px;
+      padding: 6px 8px; transition: border-color .15s ease;
+    }
+    .q-card input[type="text"]:focus, .q-card textarea:focus,
+    .t-card input[type="text"]:focus { border-color: var(--accent); }
+    .q-card textarea { resize: vertical; min-height: 42px; line-height: 1.45; }
+
+    .q-label-input { max-width: 150px; font-weight: 600; }
+
+    .ans-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 6px; padding-left: 26px;
+    }
+    .ans-row .ans-letter {
+      font-weight: 700; font-size: 10pt; min-width: 18px; color: var(--accent);
+    }
+    .ans-row input[type="radio"] { accent-color: var(--success); cursor: pointer; }
+    .ans-row.is-correct .ans-letter { color: var(--success); }
+    .ans-row.is-correct input[type="text"] { background: #f4fbf6; border-color: #a9d9bd; }
+
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      color: #b8b2a5; font-size: 14pt; line-height: 1;
+      padding: 0 4px; transition: color .15s ease;
+    }
+    .icon-btn:hover { color: var(--error); }
+
+    .q-actions { margin-top: 8px; padding-left: 26px; }
+
+    /* ── Live preview page ──────────────────────────────────── */
+    .preview-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+
+    .preview-page {
+      background: #fff; border: 1px solid #ddd7cb;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.02);
+      padding: 18px 20px; border-radius: 2px;
+      max-height: 460px; overflow: auto;
+      font-size: 11pt; line-height: 1.5; color: #000;
+    }
+    .preview-page.raw {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 9pt; color: var(--ink-light); white-space: pre-wrap;
+    }
+    .pv-q { margin-top: .55em; }
+    .pv-q .lbl { font-weight: 700; }
+    .pv-ans { display: grid; gap: 2px 10px; }
+    .pv-ans span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pv-ans b { font-weight: 700; }
+    .pv-ans .correct { color: var(--success); }
+    .pv-text { color: #222; }
+    .pv-more {
+      margin-top: 12px; font-size: 8.5pt; color: var(--muted);
+      font-family: "IBM Plex Mono", monospace; text-align: center;
+    }
+
+    /* ── Settings groups ────────────────────────────────────── */
+    .spec-section {
+      border-top: 1px dashed #ddd7cb;
+      margin-top: 20px; padding-top: 16px;
+    }
+    .spec-section:first-of-type { border-top: none; margin-top: 4px; padding-top: 0; }
+
+    .spec-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .spec-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .switch-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px; margin-top: 4px;
+    }
+    .switch {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 9.5pt; color: var(--ink-light); cursor: pointer;
+      padding: 4px 0;
+    }
+    .switch input { margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .switch span small { display: block; color: var(--muted); font-size: 8.5pt; margin-top: 1px; }
+
+    .hint {
+      font-size: 8.5pt; color: var(--muted); margin-top: 6px; line-height: 1.5;
+    }
+
+    /* ── Draggable ruler tabs ───────────────────────────────── */
+    .ruler { cursor: default; }
+    .ruler-tab-l { cursor: grab; touch-action: none; }
+    .ruler-tab-l:active { cursor: grabbing; }
+    .ruler-tab-l.dragging::after { color: var(--accent); font-weight: 700; }
+    .ruler-hint {
+      position: absolute; right: 6px; top: 3px;
+      font-family: "IBM Plex Mono", monospace; font-size: 7.5pt;
+      color: var(--muted); pointer-events: none;
+      background: #efeade; padding: 1px 6px; border-radius: 2px;
+      opacity: 0; transition: opacity .2s ease;
+    }
+    .ruler:hover .ruler-hint,
+    .ruler:focus-within .ruler-hint { opacity: 1; }
+
+    /* ── Batch list ─────────────────────────────────────────── */
+    .batch-list { margin-top: 12px; }
+    .batch-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 9.5pt; padding: 6px 0;
+      border-bottom: 1px solid var(--rule-faint);
+    }
+    .batch-item .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .batch-item .s { color: var(--muted); font-size: 8.5pt; }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .letterhead-inner { flex-direction: column; gap: 16px; }
+      .meta-box { text-align: left; }
+      .spec-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+      .review-list { max-height: none; }
+    }
+
+    @media (max-width: 640px) {
+      .spec-grid, .spec-grid.cols-4, .spec-grid.cols-3,
+      .tab-fields, .switch-grid { grid-template-columns: 1fr; }
+      .steps-ribbon { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .step-item + .step-item { border-left: none; }
+      .paper-tabs { overflow-x: auto; }
+      .paper-tab { white-space: nowrap; }
+      .ans-row { padding-left: 0; flex-wrap: wrap; }
+      .ans-row input[type="text"] { flex: 1 1 140px; }
+      .q-actions { padding-left: 0; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .actions .btn { width: 100%; flex: 0 0 auto; }
+      .q-head { flex-wrap: wrap; }
+      .t-card .q-head input[type="text"] { flex: 1 1 100%; margin-bottom: 6px; }
+      .desk-scatter { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -943,35 +1215,40 @@
               <img class="app-icon" src="/static/icon.svg" width="42" height="42" alt="">
               <h1>Format<em>Words</em></h1>
             </div>
-            <p class="brand-desc">Đặt tờ đề lên bàn — upload Word, PDF hoặc ảnh chụp, nhận lại file Word chuẩn Tahoma, tab thẳng hàng, in đậm câu hỏi.</p>
+            <p class="brand-desc">Đặt tờ đề lên bàn — upload Word, PDF hoặc ảnh chụp. Máy đọc đề, bạn soát lại, rồi tải về file Word chuẩn.</p>
             <div class="brand-tags">
-              <span class="brand-tag">Tahoma 11</span>
-              <span class="brand-tag">A4 Narrow</span>
+              <span class="brand-tag">Giữ định dạng gốc</span>
+              <span class="brand-tag">Soát &amp; sửa</span>
+              <span class="brand-tag">Trộn mã đề</span>
               <span class="brand-tag">OCR</span>
             </div>
           </div>
           <div class="meta-box">
             <strong>Tùy chỉnh</strong>
-            Font · cỡ chữ · spacing<br>
-            Margin · tab A B C D<br>
-            Khổ A4 · in đậm tự động
+            Khổ giấy · lề 4 phía<br>
+            Font · cỡ chữ · giãn dòng<br>
+            Căn lề · thụt dòng · tab<br>
+            Đầu/chân trang · bảng đáp án
           </div>
         </div>
       </div>
 
-      <div class="steps-ribbon">
-        <div class="step-item"><span class="step-num">1</span> Chọn file</div>
-        <div class="step-item"><span class="step-num">2</span> Chỉnh thông số</div>
-        <div class="step-item"><span class="step-num">3</span> Tải Word</div>
+      <div class="steps-ribbon" id="stepper">
+        <div class="step-item active" data-step="1"><span class="step-num">1</span> Chọn file</div>
+        <div class="step-item" data-step="2"><span class="step-num">2</span> Soát &amp; chỉnh</div>
+        <div class="step-item" data-step="3"><span class="step-num">3</span> Tải Word</div>
       </div>
 
       <div class="paper-stack">
-        <div class="paper-tabs">
-          <button class="paper-tab active" data-mode="document" type="button">
-            <span class="tab-icon">📄</span>Tài liệu (.docx / .pdf)
+        <div class="paper-tabs" role="tablist" aria-label="Kiểu nguồn">
+          <button class="paper-tab active" data-mode="document" type="button" role="tab" aria-selected="true" id="tab-document" aria-controls="panel-upload">
+            <span class="tab-icon" aria-hidden="true">📄</span>Tài liệu (.docx / .pdf)
           </button>
-          <button class="paper-tab" data-mode="image" type="button">
-            <span class="tab-icon">🖼</span>Hình ảnh (OCR)
+          <button class="paper-tab" data-mode="image" type="button" role="tab" aria-selected="false" id="tab-image" aria-controls="panel-upload">
+            <span class="tab-icon" aria-hidden="true">🖼</span>Hình ảnh (OCR)
+          </button>
+          <button class="paper-tab" data-mode="batch" type="button" role="tab" aria-selected="false" id="tab-batch" aria-controls="panel-upload">
+            <span class="tab-icon" aria-hidden="true">🗂</span>Nhiều file
           </button>
         </div>
 
@@ -983,20 +1260,23 @@
           <div class="ruler">
             <div class="ruler-edge"></div>
             <div class="ruler-ticks" id="ruler-ticks"></div>
+            <span class="ruler-hint">kéo A B C D để chỉnh tab</span>
           </div>
 
-          <div class="sheet-body">
+          <div class="sheet-body" id="panel-upload" role="tabpanel" aria-labelledby="tab-document">
             <div class="section-label">Upload &amp; chuyển đổi</div>
             <p class="mode-note" id="mode-note">
-              Chọn file Word hoặc PDF có text. Hệ thống tự nhận diện câu hỏi và căn tab đáp án.
+              Chọn file Word hoặc PDF. Nếu PDF là bản scan, hệ thống tự chuyển sang OCR.
             </p>
+
+            <div class="ocr-status" id="ocr-status" role="status"></div>
 
             <form id="form">
               <div class="upload-area" id="upload-area">
-                <input type="file" id="file-input" accept=".docx,.pdf">
+                <input type="file" id="file-input" accept=".docx,.pdf" aria-label="Chọn file đề thi">
 
                 <div class="upload-zone">
-                  <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M3 20h18a1 1 0 0 0 1-1v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1a1 1 0 0 0 1 1z"/>
                   </svg>
                   <strong>Kéo thả file vào đây</strong>
@@ -1013,92 +1293,341 @@
                     <div class="n" id="file-name"></div>
                     <div class="s" id="file-size"></div>
                   </div>
-                  <button type="button" class="btn-x" id="btn-clear" title="Xóa">×</button>
+                  <button type="button" class="btn-x" id="btn-clear" title="Bỏ file" aria-label="Bỏ file">×</button>
                 </div>
               </div>
 
+              <div class="batch-list" id="batch-list"></div>
+
               <div class="actions">
-                <button type="submit" class="btn btn-fill" id="btn-submit" disabled>Chuyển đổi &amp; tải Word</button>
+                <button type="submit" class="btn btn-fill wide" id="btn-submit" disabled>Đọc &amp; kiểm tra</button>
+                <button type="button" class="btn btn-line" id="btn-quick" disabled title="Bỏ qua bước soát, tải file ngay">Tải nhanh</button>
                 <button type="button" class="btn btn-line" id="btn-reset">Chọn lại</button>
               </div>
             </form>
 
-            <div class="alert" id="alert"></div>
+            <div class="progress" id="progress"><i></i></div>
+            <div class="alert" id="alert" role="status" aria-live="polite"></div>
 
-            <div class="preview-block">
-              <div class="section-label">Xem trước kết quả</div>
-              <div class="exam-preview" id="exam-preview">
-                <div class="q" id="preview-q">Question 12. Nội dung câu hỏi mẫu?</div>
-                <div class="opts" id="preview-opts">
-                  <span><b>A.</b> Đáp án A</span>
-                  <span><b>B.</b> Đáp án B</span>
-                  <span><b>C.</b> Đáp án C</span>
-                  <span><b>D.</b> Đáp án D</span>
-                </div>
-                <div class="tab-guide" id="preview-tabs">
-                  <span>↳ 0,5"</span>
-                  <span>↳ 2"</span>
-                  <span>↳ 3,5"</span>
-                  <span>↳ 5"</span>
-                </div>
-              </div>
+            <div class="toolbar">
+              <button type="button" class="btn-mini" id="btn-sample">↓ Tải đề mẫu để thử</button>
+              <span class="spacer"></span>
+              <span class="chip" id="chip-limit">Tối đa 25 MB</span>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- ─── Soát & chỉnh ─────────────────────────────────── -->
+      <div class="sheet-stack-wrap" id="review-wrap" hidden>
+        <div class="sheet">
+          <div class="sheet-body" style="min-height:auto; padding-top:22px;">
+            <div class="section-label">Soát &amp; chỉnh nội dung</div>
+            <p class="review-meta" id="review-meta"></p>
+
+            <div class="chip-row" id="summary-chips"></div>
+
+            <div class="toolbar">
+              <button type="button" class="btn-mini" id="btn-filter-warn">⚠ Chỉ hiện chỗ cần soát</button>
+              <button type="button" class="btn-mini" id="btn-collapse-text">Ẩn dòng văn bản</button>
+              <span class="spacer"></span>
+              <span class="chip" id="chip-edited">Chưa sửa gì</span>
+            </div>
+
+            <div class="review-list" id="review-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Xem trước ────────────────────────────────────── -->
       <div class="sheet-stack-wrap">
         <div class="sheet">
           <div class="sheet-body" style="min-height:auto; padding-top:22px;">
-            <div class="section-label">Thông số định dạng — tùy chỉnh</div>
-            <form id="spec-form" class="spec-grid" onsubmit="return false">
-              <div class="spec-field">
-                <label for="font_name">Font</label>
-                <select id="font_name" name="font_name">
-                  <option value="Tahoma" selected>Tahoma</option>
-                  <option value="Times New Roman">Times New Roman</option>
-                  <option value="Arial">Arial</option>
-                  <option value="Calibri">Calibri</option>
-                  <option value="Verdana">Verdana</option>
-                </select>
-              </div>
-              <div class="spec-field">
-                <label for="font_size">Cỡ chữ (pt)</label>
-                <input type="number" id="font_size" name="font_size" value="11" min="8" max="24" step="0.5">
-              </div>
-              <div class="spec-field">
-                <label for="line_spacing">Line spacing</label>
-                <input type="number" id="line_spacing" name="line_spacing" value="1" min="0.5" max="3" step="0.1">
-              </div>
-              <div class="spec-field">
-                <label for="margin_cm">Margin (cm)</label>
-                <input type="number" id="margin_cm" name="margin_cm" value="1.27" min="0.5" max="5" step="0.1">
-              </div>
-              <div class="spec-field-group">
-                <label>Tab đáp án (inch trên thước Word)</label>
-                <div class="tab-fields">
+            <div class="section-label">Xem trước kết quả</div>
+            <div class="preview-toolbar">
+              <button type="button" class="btn-mini active" id="btn-view-after">Sau khi format</button>
+              <button type="button" class="btn-mini" id="btn-view-before" disabled>Bản gốc đọc được</button>
+              <span class="spacer"></span>
+              <span class="chip" id="chip-preview">Đề mẫu</span>
+            </div>
+            <div class="preview-page" id="preview-page"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Thông số ─────────────────────────────────────── -->
+      <div class="sheet-stack-wrap">
+        <div class="sheet">
+          <div class="sheet-body" style="min-height:auto; padding-top:22px;">
+            <div class="section-label">Thông số định dạng</div>
+
+            <form id="spec-form" onsubmit="return false">
+
+              <div class="spec-section">
+                <div class="section-label">Trang giấy</div>
+                <div class="spec-grid cols-3">
                   <div class="spec-field">
-                    <label for="tab_a" data-letter="A">vị trí</label>
-                    <input type="number" id="tab_a" name="tab_a" value="0.5" min="0" max="7" step="0.1">
+                    <label for="page_size">Khổ giấy</label>
+                    <select id="page_size" data-setting="page_size">
+                      <option value="A4">A4</option>
+                      <option value="A5">A5</option>
+                      <option value="Letter">Letter</option>
+                      <option value="Legal">Legal</option>
+                    </select>
                   </div>
                   <div class="spec-field">
-                    <label for="tab_b" data-letter="B">vị trí</label>
-                    <input type="number" id="tab_b" name="tab_b" value="2" min="0" max="7" step="0.1">
+                    <label for="orientation">Hướng giấy</label>
+                    <select id="orientation" data-setting="orientation">
+                      <option value="portrait">Dọc</option>
+                      <option value="landscape">Ngang</option>
+                    </select>
                   </div>
                   <div class="spec-field">
-                    <label for="tab_c" data-letter="C">vị trí</label>
-                    <input type="number" id="tab_c" name="tab_c" value="3.5" min="0" max="7" step="0.1">
+                    <label for="margin-preset">Lề nhanh</label>
+                    <select id="margin-preset">
+                      <option value="">— chọn —</option>
+                      <option value="1.27">Narrow (1,27 cm)</option>
+                      <option value="1.91">Moderate (1,91 cm)</option>
+                      <option value="2.54">Normal (2,54 cm)</option>
+                      <option value="2">Vừa (2 cm)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="spec-grid cols-4" style="margin-top:14px;">
+                  <div class="spec-field">
+                    <label for="margin_top_cm">Lề trên (cm)</label>
+                    <input type="number" id="margin_top_cm" data-setting="margin_top_cm" min="0" max="6" step="0.1">
                   </div>
                   <div class="spec-field">
-                    <label for="tab_d" data-letter="D">vị trí</label>
-                    <input type="number" id="tab_d" name="tab_d" value="5" min="0" max="7" step="0.1">
+                    <label for="margin_bottom_cm">Lề dưới (cm)</label>
+                    <input type="number" id="margin_bottom_cm" data-setting="margin_bottom_cm" min="0" max="6" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="margin_left_cm">Lề trái (cm)</label>
+                    <input type="number" id="margin_left_cm" data-setting="margin_left_cm" min="0" max="6" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="margin_right_cm">Lề phải (cm)</label>
+                    <input type="number" id="margin_right_cm" data-setting="margin_right_cm" min="0" max="6" step="0.1">
                   </div>
                 </div>
               </div>
+
+              <div class="spec-section">
+                <div class="section-label">Chữ &amp; đoạn văn</div>
+                <div class="spec-grid cols-4">
+                  <div class="spec-field">
+                    <label for="font_name">Font</label>
+                    <select id="font_name" data-setting="font_name"></select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="font_size_pt">Cỡ chữ (pt)</label>
+                    <input type="number" id="font_size_pt" data-setting="font_size_pt" min="6" max="36" step="0.5">
+                  </div>
+                  <div class="spec-field">
+                    <label for="line_spacing">Giãn dòng</label>
+                    <input type="number" id="line_spacing" data-setting="line_spacing" min="0.5" max="3" step="0.05">
+                  </div>
+                  <div class="spec-field">
+                    <label for="question_gap_pt">Cách giữa các câu (pt)</label>
+                    <input type="number" id="question_gap_pt" data-setting="question_gap_pt" min="0" max="48" step="1">
+                  </div>
+                </div>
+                <div class="spec-grid cols-4" style="margin-top:14px;">
+                  <div class="spec-field">
+                    <label for="space_before_pt">Cách trên (pt)</label>
+                    <input type="number" id="space_before_pt" data-setting="space_before_pt" min="0" max="48" step="1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="space_after_pt">Cách dưới (pt)</label>
+                    <input type="number" id="space_after_pt" data-setting="space_after_pt" min="0" max="48" step="1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="first_line_indent_cm">Thụt dòng đầu (cm)</label>
+                    <input type="number" id="first_line_indent_cm" data-setting="first_line_indent_cm" min="-3" max="5" step="0.1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="question_indent_cm">Thụt lề câu hỏi (cm)</label>
+                    <input type="number" id="question_indent_cm" data-setting="question_indent_cm" min="0" max="6" step="0.1">
+                  </div>
+                </div>
+                <div class="spec-grid cols-3" style="margin-top:14px;">
+                  <div class="spec-field">
+                    <label for="question_alignment">Căn lề câu hỏi</label>
+                    <select id="question_alignment" data-setting="question_alignment">
+                      <option value="left">Trái</option>
+                      <option value="justify">Đều hai bên</option>
+                      <option value="center">Giữa</option>
+                      <option value="right">Phải</option>
+                    </select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="answer_alignment">Căn lề đáp án</label>
+                    <select id="answer_alignment" data-setting="answer_alignment">
+                      <option value="left">Trái</option>
+                      <option value="justify">Đều hai bên</option>
+                      <option value="center">Giữa</option>
+                      <option value="right">Phải</option>
+                    </select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="text_alignment">Căn lề đoạn văn</label>
+                    <select id="text_alignment" data-setting="text_alignment">
+                      <option value="justify">Đều hai bên</option>
+                      <option value="left">Trái</option>
+                      <option value="center">Giữa</option>
+                      <option value="right">Phải</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-section">
+                <div class="section-label">Đáp án</div>
+                <div class="spec-grid cols-3">
+                  <div class="spec-field">
+                    <label for="answer_columns">Số cột đáp án</label>
+                    <select id="answer_columns" data-setting="answer_columns">
+                      <option value="0">Tự động theo độ dài</option>
+                      <option value="1">1 cột</option>
+                      <option value="2">2 cột</option>
+                      <option value="3">3 cột</option>
+                      <option value="4">4 cột</option>
+                    </select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="answer_label_style">Kiểu nhãn</label>
+                    <select id="answer_label_style" data-setting="answer_label_style">
+                      <option value="dot">A.</option>
+                      <option value="paren">A)</option>
+                      <option value="bracket">(A)</option>
+                    </select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="answer_indent_cm">Thụt lề đáp án (cm)</label>
+                    <input type="number" id="answer_indent_cm" data-setting="answer_indent_cm" min="0" max="6" step="0.1">
+                  </div>
+                </div>
+
+                <div class="spec-field-group" style="margin-top:16px;">
+                  <label>Vị trí tab A B C D (inch trên thước Word) — chỉ dùng khi chọn số cột thủ công</label>
+                  <div class="tab-fields">
+                    <div class="spec-field">
+                      <label for="tab_a_in" data-letter="A">vị trí</label>
+                      <input type="number" id="tab_a_in" data-setting="tab_a_in" min="0" max="9" step="0.05">
+                    </div>
+                    <div class="spec-field">
+                      <label for="tab_b_in" data-letter="B">vị trí</label>
+                      <input type="number" id="tab_b_in" data-setting="tab_b_in" min="0" max="9" step="0.05">
+                    </div>
+                    <div class="spec-field">
+                      <label for="tab_c_in" data-letter="C">vị trí</label>
+                      <input type="number" id="tab_c_in" data-setting="tab_c_in" min="0" max="9" step="0.05">
+                    </div>
+                    <div class="spec-field">
+                      <label for="tab_d_in" data-letter="D">vị trí</label>
+                      <input type="number" id="tab_d_in" data-setting="tab_d_in" min="0" max="9" step="0.05">
+                    </div>
+                  </div>
+                  <p class="hint">Mẹo: kéo trực tiếp các mốc <b>A B C D</b> trên thước ở đầu trang.</p>
+                </div>
+              </div>
+
+              <div class="spec-section">
+                <div class="section-label">Số câu &amp; nhãn</div>
+                <div class="spec-grid cols-3">
+                  <div class="spec-field">
+                    <label for="label_style">Nhãn câu hỏi</label>
+                    <select id="label_style" data-setting="label_style">
+                      <option value="keep">Giữ như file gốc</option>
+                      <option value="question">Question 1.</option>
+                      <option value="cau">Câu 1.</option>
+                      <option value="number">1.</option>
+                    </select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="start_number">Bắt đầu từ số</label>
+                    <input type="number" id="start_number" data-setting="start_number" min="1" max="999" step="1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="exam_code">Mã đề</label>
+                    <input type="text" id="exam_code" data-setting="exam_code" maxlength="30" placeholder="VD: 101">
+                  </div>
+                </div>
+                <div class="switch-grid" style="margin-top:14px;">
+                  <label class="switch"><input type="checkbox" id="renumber" data-setting="renumber"><span>Đánh số lại liên tục<small>Bỏ qua số câu trong file gốc</small></span></label>
+                  <label class="switch"><input type="checkbox" id="bold_question_label" data-setting="bold_question_label"><span>In đậm nhãn câu hỏi</span></label>
+                  <label class="switch"><input type="checkbox" id="bold_question_text" data-setting="bold_question_text"><span>In đậm cả nội dung câu hỏi</span></label>
+                  <label class="switch"><input type="checkbox" id="bold_answer_label" data-setting="bold_answer_label"><span>In đậm nhãn A B C D</span></label>
+                </div>
+              </div>
+
+              <div class="spec-section">
+                <div class="section-label">Nội dung &amp; đáp án đúng</div>
+                <div class="switch-grid">
+                  <label class="switch"><input type="checkbox" id="keep_source_formatting" data-setting="keep_source_formatting"><span>Giữ định dạng gốc<small>Đậm / nghiêng / gạch chân trong file nguồn</small></span></label>
+                  <label class="switch"><input type="checkbox" id="mark_correct_answer" data-setting="mark_correct_answer"><span>Tô đậm đáp án đúng<small>Dùng cho bản giáo viên</small></span></label>
+                  <label class="switch"><input type="checkbox" id="include_answer_key" data-setting="include_answer_key"><span>Kèm bảng đáp án cuối đề</span></label>
+                  <label class="switch"><input type="checkbox" id="show_page_numbers" data-setting="show_page_numbers"><span>Đánh số trang (Trang x/y)</span></label>
+                </div>
+                <div class="spec-grid" style="margin-top:14px;">
+                  <div class="spec-field">
+                    <label for="header_text">Đầu trang</label>
+                    <input type="text" id="header_text" data-setting="header_text" maxlength="120" placeholder="VD: TRƯỜNG THPT ABC">
+                  </div>
+                  <div class="spec-field">
+                    <label for="footer_text">Chân trang</label>
+                    <input type="text" id="footer_text" data-setting="footer_text" maxlength="120" placeholder="VD: Đề khảo sát lần 1">
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-section">
+                <div class="section-label">Trộn đề</div>
+                <div class="spec-grid cols-4">
+                  <div class="spec-field">
+                    <label for="variant_count">Số mã đề</label>
+                    <input type="number" id="variant_count" value="4" min="1" max="20" step="1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="first_code">Mã đề đầu tiên</label>
+                    <input type="number" id="first_code" value="101" min="1" max="9999" step="1">
+                  </div>
+                  <div class="spec-field">
+                    <label for="shuffle_questions">Trộn thứ tự câu</label>
+                    <select id="shuffle_questions"><option value="true">Có</option><option value="false">Không</option></select>
+                  </div>
+                  <div class="spec-field">
+                    <label for="shuffle_answers">Trộn thứ tự đáp án</label>
+                    <select id="shuffle_answers"><option value="true">Có</option><option value="false">Không</option></select>
+                  </div>
+                </div>
+                <p class="hint">Bộ mã đề tải về dưới dạng <b>.zip</b>, kèm một file bảng đáp án chung cho tất cả các mã. Cần đánh dấu được đáp án đúng thì bảng đáp án mới có dữ liệu.</p>
+              </div>
+
               <div class="spec-actions">
+                <button type="button" class="btn-reset-spec" id="btn-save-preset">💾 Lưu mẫu</button>
+                <button type="button" class="btn-reset-spec" id="btn-load-preset">📁 Mẫu đã lưu</button>
+                <button type="button" class="btn-reset-spec" id="btn-export-preset">⇩ Xuất JSON</button>
+                <button type="button" class="btn-reset-spec" id="btn-import-preset">⇧ Nhập JSON</button>
                 <button type="button" class="btn-reset-spec" id="btn-reset-spec">↺ Mặc định</button>
+                <input type="file" id="preset-file" accept="application/json,.json" class="sr-only">
               </div>
             </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Xuất file ────────────────────────────────────── -->
+      <div class="sheet-stack-wrap" id="export-wrap" hidden>
+        <div class="sheet">
+          <div class="sheet-body" style="min-height:auto; padding-top:22px;">
+            <div class="section-label">Xuất file</div>
+            <div class="actions">
+              <button type="button" class="btn btn-fill wide" id="btn-export">Tải file Word đã format</button>
+              <button type="button" class="btn btn-line" id="btn-variants">Tải bộ mã đề (.zip)</button>
+            </div>
+            <div class="alert" id="export-alert" role="status" aria-live="polite"></div>
           </div>
         </div>
       </div>
@@ -1108,244 +1637,1117 @@
   </div>
 
   <script>
-    /* Build ruler ticks */
-    (function buildRuler() {
-      const el = document.getElementById("ruler-ticks");
-      if (!el) return;
-      for (let i = 0; i <= 24; i++) {
-        const pct = (i / 24) * 100;
-        const tick = document.createElement("div");
-        tick.className = "ruler-tick " + (i % 6 === 0 ? "major" : i % 2 === 0 ? "mid" : "minor");
-        tick.style.left = pct + "%";
-        el.appendChild(tick);
-        if (i % 6 === 0 && i > 0) {
-          const lbl = document.createElement("span");
-          lbl.className = "ruler-label";
-          lbl.style.left = pct + "%";
-          lbl.textContent = i / 6;
-          el.appendChild(lbl);
-        }
-      }
-    })();
+  (function () {
+    "use strict";
 
-    function rebuildRulerTabs() {
-      const el = document.getElementById("ruler-ticks");
-      if (!el) return;
-      el.querySelectorAll(".ruler-tab-l").forEach(n => n.remove());
-      const tabs = getSettings();
-      const maxIn = 6;
-      const positions = [
-        { label: "A", val: tabs.tab_a },
-        { label: "B", val: tabs.tab_b },
-        { label: "C", val: tabs.tab_c },
-        { label: "D", val: tabs.tab_d },
-      ];
-      positions.forEach(({ label, val }) => {
-        const pct = Math.min(95, (val / maxIn) * 100);
-        const tab = document.createElement("div");
-        tab.className = "ruler-tab-l";
-        tab.style.left = pct + "%";
-        tab.dataset.label = label;
-        el.appendChild(tab);
-      });
-    }
+    var PAGE_SIZES = { A4: [21, 29.7], A5: [14.8, 21], Letter: [21.59, 27.94], Legal: [21.59, 35.56] };
+    var AUTO_OFFSET_IN = 0.35;
+    var CHAR_RATIO = 0.52;
+    var PREVIEW_LIMIT = 12;
+    var STORE_SETTINGS = "formatwords:settings";
+    var STORE_PRESETS = "formatwords:presets";
 
-    const DEFAULTS = {
-      font_name: "Tahoma", font_size: "11", line_spacing: "1",
-      margin_cm: "1.27", tab_a: "0.5", tab_b: "2", tab_c: "3.5", tab_d: "5",
-    };
-
-    function getSettings() {
-      return {
-        font_name: document.getElementById("font_name").value,
-        font_size: document.getElementById("font_size").value,
-        line_spacing: document.getElementById("line_spacing").value,
-        margin_cm: document.getElementById("margin_cm").value,
-        tab_a: parseFloat(document.getElementById("tab_a").value) || 0.5,
-        tab_b: parseFloat(document.getElementById("tab_b").value) || 2,
-        tab_c: parseFloat(document.getElementById("tab_c").value) || 3.5,
-        tab_d: parseFloat(document.getElementById("tab_d").value) || 5,
-      };
-    }
-
-    function updatePreview() {
-      const s = getSettings();
-      const preview = document.getElementById("exam-preview");
-      preview.style.fontFamily = s.font_name + ", sans-serif";
-      preview.style.fontSize = s.font_size + "pt";
-      preview.style.lineHeight = s.line_spacing;
-      const tabGuide = document.getElementById("preview-tabs");
-      tabGuide.innerHTML = [
-        `↳ ${s.tab_a}"`, `↳ ${s.tab_b}"`, `↳ ${s.tab_c}"`, `↳ ${s.tab_d}"`,
-      ].map(t => `<span>${t}</span>`).join("");
-      rebuildRulerTabs();
-    }
-
-    document.getElementById("spec-form").addEventListener("input", updatePreview);
-    document.getElementById("spec-form").addEventListener("change", updatePreview);
-
-    document.getElementById("btn-reset-spec").addEventListener("click", () => {
-      Object.entries(DEFAULTS).forEach(([k, v]) => {
-        const el = document.getElementById(k);
-        if (el) el.value = v;
-      });
-      updatePreview();
-    });
-
-    /* Random extra wind gust on main paper */
-    (function randomWind() {
-      const stack = document.querySelector(".paper-stack");
-      const specSheet = document.querySelector(".sheet-stack-wrap");
-      if (!stack) return;
-      function gust() {
-        stack.classList.add("wind-burst");
-        if (specSheet) specSheet.classList.add("wind-burst");
-        setTimeout(() => {
-          stack.classList.remove("wind-burst");
-          if (specSheet) specSheet.classList.remove("wind-burst");
-        }, 1400);
-        setTimeout(gust, 18000 + Math.random() * 22000);
-      }
-      setTimeout(gust, 10000 + Math.random() * 8000);
-    })();
-
-    updatePreview();
-
-    const MODES = {
+    var MODES = {
       document: {
         accept: ".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         hint: "hoặc bấm để chọn · .docx, .pdf",
-        note: "Chọn file Word hoặc PDF có text. Hệ thống tự nhận diện câu hỏi và căn tab đáp án.",
-        tags: '<span class="fmt-tag">.DOCX</span><span class="fmt-tag">.PDF</span>',
+        note: "Chọn file Word hoặc PDF. Nếu PDF là bản scan không có text, hệ thống tự chuyển sang OCR.",
+        tags: [".DOCX", ".PDF"],
+        multiple: false
       },
       image: {
         accept: ".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,image/*",
-        hint: "hoặc bấm để chọn · .jpg, .png (cần Tesseract OCR)",
-        note: "Upload ảnh chụp đề thi. OCR đọc chữ tiếng Việt & Anh, rồi format như Word chuẩn. Ảnh càng rõ càng tốt.",
-        tags: '<span class="fmt-tag">.JPG</span><span class="fmt-tag">.PNG</span><span class="fmt-tag">.WEBP</span>',
+        hint: "hoặc bấm để chọn · .jpg, .png, .webp",
+        note: "Upload ảnh chụp đề thi. OCR đọc chữ tiếng Việt & Anh, ảnh càng rõ kết quả càng tốt.",
+        tags: [".JPG", ".PNG", ".WEBP"],
+        multiple: false
       },
+      batch: {
+        accept: ".docx,.pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff",
+        hint: "chọn nhiều file cùng lúc · tải về một file .zip",
+        note: "Format hàng loạt: chọn nhiều file, hệ thống trả về .zip kèm báo cáo từng file. Bước soát nội dung được bỏ qua.",
+        tags: ["ZIP", "TỐI ĐA 20 FILE"],
+        multiple: true
+      }
     };
 
-    let currentMode = "document";
-    let selectedFile = null;
+    var SAMPLE = {
+      raw: [],
+      blocks: [
+        { kind: "text", content: [{ text: "Mark the letter A, B, C or D to indicate the correct answer.", i: true }] },
+        {
+          kind: "question", label: "Question 12.", number: 12,
+          content: [{ text: "She has been working here ______ 2010." }],
+          answers: [
+            { label: "A", content: [{ text: "since" }], correct: true },
+            { label: "B", content: [{ text: "for" }], correct: false },
+            { label: "C", content: [{ text: "from" }], correct: false },
+            { label: "D", content: [{ text: "in" }], correct: false }
+          ],
+          warnings: []
+        },
+        {
+          kind: "question", label: "Câu 13.", number: 13,
+          content: [{ text: "Chọn từ có phần " }, { text: "gạch chân", u: true }, { text: " phát âm khác các từ còn lại." }],
+          answers: [
+            { label: "A", content: [{ text: "gr" }, { text: "a", u: true }, { text: "sp" }], correct: false },
+            { label: "B", content: [{ text: "g" }, { text: "i", u: true }, { text: "ft" }], correct: false },
+            { label: "C", content: [{ text: "gr" }, { text: "i", u: true }, { text: "ps" }], correct: false },
+            { label: "D", content: [{ text: "gr" }, { text: "a", u: true }, { text: "bs" }], correct: true }
+          ],
+          warnings: []
+        }
+      ]
+    };
 
-    const form = document.getElementById("form");
-    const uploadArea = document.getElementById("upload-area");
-    const fileInput = document.getElementById("file-input");
-    const fileIcon = document.getElementById("file-icon");
-    const fileName = document.getElementById("file-name");
-    const fileSize = document.getElementById("file-size");
-    const btnSubmit = document.getElementById("btn-submit");
-    const btnReset = document.getElementById("btn-reset");
-    const btnClear = document.getElementById("btn-clear");
-    const alertBox = document.getElementById("alert");
-    const modeNote = document.getElementById("mode-note");
-    const uploadHint = document.getElementById("upload-hint");
-    const fmtTags = document.getElementById("fmt-tags");
-    const paperTabs = document.querySelectorAll(".paper-tab");
+    var $ = function (id) { return document.getElementById(id); };
+    var state = {
+      mode: "document",
+      files: [],
+      blocks: null,
+      pristine: null,
+      raw: [],
+      stem: "de-thi",
+      edits: 0,
+      view: "after",
+      filterWarn: false,
+      hideText: false,
+      defaults: null,
+      maxUploadMb: 25
+    };
 
-    function fmtSize(b) {
-      if (b < 1024) return b + " B";
-      if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
-      return (b / 1048576).toFixed(1) + " MB";
+    /* ── helpers ─────────────────────────────────────────── */
+
+    function plainOf(spans) {
+      return (spans || []).map(function (s) { return s.text || ""; }).join("");
     }
 
-    function showAlert(msg, type) {
-      if (!msg) { alertBox.className = "alert"; return; }
-      alertBox.className = `alert show ${type}`;
-      alertBox.textContent = msg;
+    function cloneJSON(value) { return JSON.parse(JSON.stringify(value)); }
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(1) + " MB";
+    }
+
+    function answerLabel(label, style) {
+      if (style === "paren") return label + ")";
+      if (style === "bracket") return "(" + label + ")";
+      return label + ".";
+    }
+
+    function download(blob, name) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function filenameFrom(response, fallback) {
+      var cd = response.headers.get("Content-Disposition") || "";
+      var utf8 = cd.match(/filename\*=UTF-8''([^;]+)/i);
+      var plainName = cd.match(/filename="([^"]+)"/i);
+      if (utf8) { try { return decodeURIComponent(utf8[1]); } catch (e) { /* fall through */ } }
+      return plainName ? plainName[1] : fallback;
+    }
+
+    async function errorFrom(response) {
+      var text = await response.text();
+      try {
+        var data = JSON.parse(text);
+        if (typeof data.detail === "string") return data.detail;
+        if (Array.isArray(data.detail)) {
+          return data.detail.map(function (i) { return i.msg || String(i); }).join(", ");
+        }
+        return String(data.detail || "Không thể xử lý file.");
+      } catch (e) {
+        return text || "Không thể xử lý file.";
+      }
+    }
+
+    /* ── settings ────────────────────────────────────────── */
+
+    function settingFields() {
+      return Array.prototype.slice.call(document.querySelectorAll("[data-setting]"));
+    }
+
+    function collectSettings() {
+      var out = {};
+      settingFields().forEach(function (el) {
+        var key = el.dataset.setting;
+        if (el.type === "checkbox") { out[key] = el.checked; return; }
+        if (el.type === "number") {
+          var value = parseFloat(el.value);
+          out[key] = isNaN(value) ? (state.defaults ? state.defaults[key] : 0) : value;
+          return;
+        }
+        if (key === "answer_columns") { out[key] = parseInt(el.value, 10) || 0; return; }
+        out[key] = el.value;
+      });
+      return out;
+    }
+
+    function applySettings(values) {
+      settingFields().forEach(function (el) {
+        var key = el.dataset.setting;
+        if (!(key in values)) return;
+        if (el.type === "checkbox") el.checked = !!values[key];
+        else el.value = values[key];
+      });
+      rebuildRuler();
+      schedulePreview();
+    }
+
+    function persistSettings() {
+      try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(collectSettings())); } catch (e) { /* private mode */ }
+    }
+
+    function restoreSettings() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORE_SETTINGS) || "null");
+        if (saved && typeof saved === "object") applySettings(saved);
+      } catch (e) { /* ignore */ }
+    }
+
+    function readPresets() {
+      try { return JSON.parse(localStorage.getItem(STORE_PRESETS) || "{}") || {}; } catch (e) { return {}; }
+    }
+
+    function writePresets(presets) {
+      try { localStorage.setItem(STORE_PRESETS, JSON.stringify(presets)); } catch (e) { /* ignore */ }
+    }
+
+    /* ── layout maths (mirrors app/formatter.py) ─────────── */
+
+    function usableWidthIn(s) {
+      var size = PAGE_SIZES[s.page_size] || PAGE_SIZES.A4;
+      var width = s.orientation === "landscape" ? size[1] : size[0];
+      return Math.max(1, (width - s.margin_left_cm - s.margin_right_cm) / 2.54);
+    }
+
+    function answerColumns(answers, s) {
+      var manual = { 1: 1, 2: 2, 3: 3, 4: 4 };
+      if (manual[s.answer_columns]) return Math.min(manual[s.answer_columns], Math.max(1, answers.length));
+
+      var longest = 0;
+      answers.forEach(function (a) {
+        longest = Math.max(longest, answerLabel(a.label, s.answer_label_style).length + 1 + plainOf(a.content).length);
+      });
+      var charWidth = s.font_size_pt * CHAR_RATIO / 72;
+      var needed = (longest + 2) * charWidth;
+      var usable = usableWidthIn(s) - AUTO_OFFSET_IN;
+      var options = [4, 2];
+      for (var i = 0; i < options.length; i++) {
+        if (options[i] <= answers.length && needed * options[i] <= usable) return options[i];
+      }
+      return 1;
+    }
+
+    /* ── ruler ───────────────────────────────────────────── */
+
+    var rulerMax = 7;
+
+    function rebuildRuler() {
+      var host = $("ruler-ticks");
+      if (!host) return;
+      var s = collectSettings();
+      rulerMax = Math.max(2, Math.ceil(usableWidthIn(s)));
+      host.innerHTML = "";
+
+      var steps = rulerMax * 8;
+      for (var i = 0; i <= steps; i++) {
+        var pct = (i / steps) * 100;
+        var tick = document.createElement("div");
+        tick.className = "ruler-tick " + (i % 8 === 0 ? "major" : i % 4 === 0 ? "mid" : "minor");
+        tick.style.left = pct + "%";
+        host.appendChild(tick);
+        if (i % 8 === 0 && i > 0) {
+          var label = document.createElement("span");
+          label.className = "ruler-label";
+          label.style.left = pct + "%";
+          label.textContent = String(i / 8);
+          host.appendChild(label);
+        }
+      }
+
+      ["a", "b", "c", "d"].forEach(function (letter) {
+        var input = $("tab_" + letter + "_in");
+        if (!input) return;
+        var value = parseFloat(input.value) || 0;
+        var marker = document.createElement("div");
+        marker.className = "ruler-tab-l";
+        marker.style.left = Math.min(99, (value / rulerMax) * 100) + "%";
+        marker.dataset.label = letter.toUpperCase();
+        marker.dataset.key = "tab_" + letter + "_in";
+        marker.setAttribute("role", "slider");
+        marker.setAttribute("tabindex", "0");
+        marker.setAttribute("aria-label", "Vị trí tab " + letter.toUpperCase());
+        marker.setAttribute("aria-valuemin", "0");
+        marker.setAttribute("aria-valuemax", String(rulerMax));
+        marker.setAttribute("aria-valuenow", String(value));
+        marker.title = letter.toUpperCase() + " = " + value + '"';
+        host.appendChild(marker);
+      });
+    }
+
+    function bindRulerDrag() {
+      var host = $("ruler-ticks");
+      if (!host) return;
+
+      function setFromClientX(marker, clientX) {
+        var rect = host.getBoundingClientRect();
+        var ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        var inches = Math.round(ratio * rulerMax * 20) / 20;
+        var input = $(marker.dataset.key);
+        if (!input) return;
+        input.value = inches;
+        marker.style.left = Math.min(99, (inches / rulerMax) * 100) + "%";
+        marker.setAttribute("aria-valuenow", String(inches));
+        marker.title = marker.dataset.label + " = " + inches + '"';
+        persistSettings();
+        schedulePreview();
+      }
+
+      host.addEventListener("pointerdown", function (event) {
+        var marker = event.target.closest(".ruler-tab-l");
+        if (!marker) return;
+        event.preventDefault();
+        marker.classList.add("dragging");
+        marker.setPointerCapture(event.pointerId);
+
+        function move(moveEvent) { setFromClientX(marker, moveEvent.clientX); }
+        function up() {
+          marker.classList.remove("dragging");
+          marker.removeEventListener("pointermove", move);
+          marker.removeEventListener("pointerup", up);
+          marker.removeEventListener("pointercancel", up);
+        }
+        marker.addEventListener("pointermove", move);
+        marker.addEventListener("pointerup", up);
+        marker.addEventListener("pointercancel", up);
+      });
+
+      host.addEventListener("keydown", function (event) {
+        var marker = event.target.closest(".ruler-tab-l");
+        if (!marker) return;
+        var step = event.shiftKey ? 0.5 : 0.05;
+        var delta = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        if (!delta) return;
+        event.preventDefault();
+        var input = $(marker.dataset.key);
+        var value = Math.min(rulerMax, Math.max(0, Math.round((parseFloat(input.value) + delta) * 20) / 20));
+        input.value = value;
+        marker.style.left = Math.min(99, (value / rulerMax) * 100) + "%";
+        marker.setAttribute("aria-valuenow", String(value));
+        persistSettings();
+        schedulePreview();
+      });
+    }
+
+    /* ── preview ─────────────────────────────────────────── */
+
+    var previewTimer = null;
+    function schedulePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(renderPreview, 180);
+    }
+
+    function spansToNode(spans, s) {
+      var fragment = document.createDocumentFragment();
+      (spans || []).forEach(function (span) {
+        var node = document.createTextNode(span.text || "");
+        if (s.keep_source_formatting) {
+          if (span.u) { var u = document.createElement("u"); u.appendChild(node); node = u; }
+          if (span.i) { var i = document.createElement("i"); i.appendChild(node); node = i; }
+          if (span.b) { var b = document.createElement("b"); b.appendChild(node); node = b; }
+        }
+        fragment.appendChild(node);
+      });
+      return fragment;
+    }
+
+    function questionLabelFor(block, s, ordinal) {
+      var number = block.number;
+      if (s.renumber || number === null || number === undefined) number = s.start_number + ordinal;
+      if (s.label_style === "question") return "Question " + number + ".";
+      if (s.label_style === "cau") return "Câu " + number + ".";
+      if (s.label_style === "number") return number + ".";
+      var label = block.label || (number + ".");
+      return s.renumber ? label.replace(/\d+/, String(number)) : label;
+    }
+
+    function renderPreview() {
+      var page = $("preview-page");
+      var s = collectSettings();
+      var source = state.blocks || SAMPLE.blocks;
+
+      if (state.view === "before") {
+        page.className = "preview-page raw";
+        page.textContent = state.raw.length ? state.raw.join("\n") : "Chưa có file nào được đọc.";
+        return;
+      }
+
+      page.className = "preview-page";
+      page.style.fontFamily = '"' + s.font_name + '", serif';
+      page.style.fontSize = s.font_size_pt + "pt";
+      page.style.lineHeight = String(s.line_spacing);
+      page.innerHTML = "";
+
+      var ordinal = 0;
+      var shown = 0;
+
+      for (var index = 0; index < source.length && shown < PREVIEW_LIMIT; index++) {
+        var block = source[index];
+
+        if (block.kind !== "question") {
+          var para = document.createElement("div");
+          para.className = "pv-text";
+          para.style.textAlign = s.text_alignment;
+          para.style.textIndent = s.first_line_indent_cm + "cm";
+          para.style.marginTop = (s.space_before_pt / 2) + "pt";
+          para.appendChild(spansToNode(block.content, s));
+          page.appendChild(para);
+          shown++;
+          continue;
+        }
+
+        var wrap = document.createElement("div");
+        wrap.className = "pv-q";
+        wrap.style.marginLeft = s.question_indent_cm + "cm";
+        wrap.style.marginBottom = s.question_gap_pt + "pt";
+
+        var head = document.createElement("div");
+        head.style.textAlign = s.question_alignment;
+        head.style.textIndent = s.first_line_indent_cm + "cm";
+        var lbl = document.createElement("span");
+        lbl.className = "lbl";
+        lbl.style.fontWeight = s.bold_question_label ? "700" : "400";
+        lbl.textContent = questionLabelFor(block, s, ordinal) + " ";
+        head.appendChild(lbl);
+        var stem = document.createElement("span");
+        if (s.bold_question_text) stem.style.fontWeight = "700";
+        stem.appendChild(spansToNode(block.content, s));
+        head.appendChild(stem);
+        wrap.appendChild(head);
+
+        var answers = block.answers || [];
+        if (answers.length) {
+          var columns = answerColumns(answers, s);
+          var grid = document.createElement("div");
+          grid.className = "pv-ans";
+          grid.style.gridTemplateColumns = "repeat(" + columns + ", minmax(0, 1fr))";
+          grid.style.marginLeft = (s.answer_indent_cm + 0.6) + "cm";
+          answers.forEach(function (answer) {
+            var cell = document.createElement("span");
+            if (s.mark_correct_answer && answer.correct) cell.className = "correct";
+            var mark = document.createElement("b");
+            mark.style.fontWeight = (s.bold_answer_label || (s.mark_correct_answer && answer.correct)) ? "700" : "400";
+            mark.textContent = answerLabel(answer.label, s.answer_label_style) + " ";
+            cell.appendChild(mark);
+            cell.appendChild(spansToNode(answer.content, s));
+            grid.appendChild(cell);
+          });
+          wrap.appendChild(grid);
+        }
+
+        page.appendChild(wrap);
+        ordinal++;
+        shown++;
+      }
+
+      if (source.length > shown) {
+        var more = document.createElement("div");
+        more.className = "pv-more";
+        more.textContent = "… còn " + (source.length - shown) + " khối nội dung nữa";
+        page.appendChild(more);
+      }
+
+      $("chip-preview").textContent = state.blocks ? "Nội dung file của bạn" : "Đề mẫu";
+    }
+
+    /* ── review list ─────────────────────────────────────── */
+
+    function countQuestions() {
+      return (state.blocks || []).filter(function (b) { return b.kind === "question"; }).length;
+    }
+
+    function renderSummary(summary, usedOcr) {
+      var host = $("summary-chips");
+      host.innerHTML = "";
+
+      function chip(text, kind) {
+        var el = document.createElement("span");
+        el.className = "chip" + (kind ? " " + kind : "");
+        el.innerHTML = text;
+        host.appendChild(el);
+      }
+
+      chip("<b>" + summary.questions + "</b> câu hỏi", summary.questions ? "ok" : "err");
+      if (summary.incomplete) chip("<b>" + summary.incomplete + "</b> câu thiếu đáp án", "warn");
+      else if (summary.questions) chip("Đủ 4 đáp án mọi câu", "ok");
+      if (summary.answer_key) chip("<b>" + summary.answer_key + "</b> câu có đáp án đúng", "ok");
+      else chip("Chưa nhận ra đáp án đúng", "warn");
+      chip("<b>" + summary.text_blocks + "</b> dòng văn bản khác");
+      if (usedOcr) chip("Đã dùng OCR — nên soát kỹ", "warn");
+    }
+
+    function markEdited() {
+      state.edits++;
+      $("chip-edited").textContent = "Đã sửa " + state.edits + " chỗ";
+      $("chip-edited").className = "chip warn";
+    }
+
+    function textInput(value, onInput) {
+      var input = document.createElement("input");
+      input.type = "text";
+      input.value = value;
+      input.addEventListener("input", function () { onInput(input.value); });
+      return input;
+    }
+
+    function contentSetter(block, key, pristineSpans) {
+      var original = plainOf(pristineSpans);
+      return function (value) {
+        block[key] = value === original ? cloneJSON(pristineSpans) : [{ text: value }];
+        markEdited();
+        schedulePreview();
+      };
+    }
+
+    function buildQuestionCard(block, pristine, index) {
+      var card = document.createElement("div");
+      card.className = "q-card" + ((block.warnings || []).length ? " warn" : "");
+      card.dataset.index = String(index);
+
+      var head = document.createElement("div");
+      head.className = "q-head";
+
+      var idx = document.createElement("span");
+      idx.className = "idx";
+      idx.textContent = "#" + (index + 1);
+      head.appendChild(idx);
+
+      var labelInput = textInput(block.label || "", function (value) {
+        block.label = value;
+        markEdited();
+        schedulePreview();
+      });
+      labelInput.className = "q-label-input";
+      labelInput.setAttribute("aria-label", "Nhãn câu hỏi");
+      head.appendChild(labelInput);
+
+      var spacer = document.createElement("span");
+      spacer.style.flex = "1";
+      head.appendChild(spacer);
+
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon-btn";
+      remove.title = "Xóa câu này";
+      remove.setAttribute("aria-label", "Xóa câu " + (index + 1));
+      remove.textContent = "×";
+      remove.addEventListener("click", function () {
+        state.blocks.splice(index, 1);
+        state.pristine.splice(index, 1);
+        markEdited();
+        renderReview();
+        renderPreview();
+      });
+      head.appendChild(remove);
+      card.appendChild(head);
+
+      if ((block.warnings || []).length) {
+        var warn = document.createElement("p");
+        warn.className = "q-warn";
+        warn.textContent = "⚠ " + block.warnings.join(" ");
+        card.appendChild(warn);
+      }
+
+      var stem = document.createElement("textarea");
+      stem.value = plainOf(block.content);
+      stem.rows = Math.min(4, Math.max(1, Math.ceil(stem.value.length / 90)));
+      stem.setAttribute("aria-label", "Nội dung câu hỏi");
+      var setStem = contentSetter(block, "content", pristine.content);
+      stem.addEventListener("input", function () { setStem(stem.value); });
+      card.appendChild(stem);
+
+      (block.answers || []).forEach(function (answer, answerIndex) {
+        var row = document.createElement("div");
+        row.className = "ans-row" + (answer.correct ? " is-correct" : "");
+
+        var radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "correct-" + index;
+        radio.checked = !!answer.correct;
+        radio.title = "Đánh dấu là đáp án đúng";
+        radio.setAttribute("aria-label", "Đáp án đúng: " + answer.label);
+        radio.addEventListener("change", function () {
+          block.answers.forEach(function (other) { other.correct = false; });
+          answer.correct = true;
+          markEdited();
+          renderReview();
+          renderPreview();
+        });
+        row.appendChild(radio);
+
+        var letter = document.createElement("span");
+        letter.className = "ans-letter";
+        letter.textContent = answer.label;
+        row.appendChild(letter);
+
+        var pristineAnswer = (pristine.answers && pristine.answers[answerIndex]) || { content: [] };
+        var input = textInput(plainOf(answer.content), contentSetter(answer, "content", pristineAnswer.content));
+        input.setAttribute("aria-label", "Nội dung đáp án " + answer.label);
+        row.appendChild(input);
+
+        var drop = document.createElement("button");
+        drop.type = "button";
+        drop.className = "icon-btn";
+        drop.title = "Xóa đáp án " + answer.label;
+        drop.textContent = "×";
+        drop.addEventListener("click", function () {
+          block.answers.splice(answerIndex, 1);
+          markEdited();
+          renderReview();
+          renderPreview();
+        });
+        row.appendChild(drop);
+        card.appendChild(row);
+      });
+
+      var actions = document.createElement("div");
+      actions.className = "q-actions";
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn-mini";
+      add.textContent = "+ Thêm đáp án";
+      add.addEventListener("click", function () {
+        var used = (block.answers || []).map(function (a) { return a.label; });
+        var next = ["A", "B", "C", "D", "E", "F"].find(function (l) { return used.indexOf(l) === -1; }) || "E";
+        block.answers = (block.answers || []).concat([{ label: next, content: [], correct: false }]);
+        block.answers.sort(function (a, b) { return a.label < b.label ? -1 : 1; });
+        markEdited();
+        renderReview();
+        renderPreview();
+      });
+      actions.appendChild(add);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    function buildTextCard(block, pristine, index) {
+      var card = document.createElement("div");
+      card.className = "t-card" + ((block.warnings || []).length ? " warn" : "");
+
+      var row = document.createElement("div");
+      row.className = "q-head";
+
+      var idx = document.createElement("span");
+      idx.className = "idx";
+      idx.textContent = "#" + (index + 1);
+      row.appendChild(idx);
+
+      var input = textInput(plainOf(block.content), contentSetter(block, "content", pristine.content));
+      input.setAttribute("aria-label", "Dòng văn bản");
+      row.appendChild(input);
+
+      var toQuestion = document.createElement("button");
+      toQuestion.type = "button";
+      toQuestion.className = "btn-mini";
+      toQuestion.title = "Chuyển dòng này thành một câu hỏi";
+      toQuestion.textContent = "→ Câu hỏi";
+      toQuestion.addEventListener("click", function () {
+        block.kind = "question";
+        block.label = block.label || "Câu.";
+        block.answers = block.answers || [];
+        block.warnings = [];
+        markEdited();
+        renderReview();
+        renderPreview();
+      });
+      row.appendChild(toQuestion);
+
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon-btn";
+      remove.title = "Xóa dòng";
+      remove.textContent = "×";
+      remove.addEventListener("click", function () {
+        state.blocks.splice(index, 1);
+        state.pristine.splice(index, 1);
+        markEdited();
+        renderReview();
+        renderPreview();
+      });
+      row.appendChild(remove);
+
+      card.appendChild(row);
+      if ((block.warnings || []).length) {
+        var warn = document.createElement("p");
+        warn.className = "q-warn";
+        warn.textContent = "⚠ " + block.warnings.join(" ");
+        card.appendChild(warn);
+      }
+      return card;
+    }
+
+    function renderReview() {
+      var list = $("review-list");
+      list.innerHTML = "";
+      if (!state.blocks) return;
+
+      var visible = 0;
+      state.blocks.forEach(function (block, index) {
+        var hasWarning = (block.warnings || []).length > 0;
+        if (state.filterWarn && !hasWarning) return;
+        if (state.hideText && block.kind !== "question") return;
+        var pristine = state.pristine[index] || { content: [], answers: [] };
+        list.appendChild(
+          block.kind === "question"
+            ? buildQuestionCard(block, pristine, index)
+            : buildTextCard(block, pristine, index)
+        );
+        visible++;
+      });
+
+      if (!visible) {
+        var empty = document.createElement("p");
+        empty.className = "review-meta";
+        empty.textContent = state.filterWarn
+          ? "Không còn chỗ nào cần soát. 👌"
+          : "Không có nội dung nào để hiển thị.";
+        list.appendChild(empty);
+      }
+    }
+
+    /* ── UI state ────────────────────────────────────────── */
+
+    function setStep(step) {
+      Array.prototype.forEach.call($("stepper").children, function (item) {
+        var value = parseInt(item.dataset.step, 10);
+        item.classList.toggle("active", value === step);
+        item.classList.toggle("done", value < step);
+      });
+    }
+
+    function showAlert(box, message, kind) {
+      if (!message) { box.className = "alert"; box.textContent = ""; return; }
+      box.className = "alert show " + kind;
+      box.textContent = message;
+    }
+
+    function setBusy(busy, label) {
+      var submit = $("btn-submit");
+      $("progress").classList.toggle("show", busy);
+      submit.classList.toggle("loading", busy);
+      submit.disabled = busy || !state.files.length;
+      $("btn-quick").disabled = busy || !state.files.length;
+      submit.innerHTML = busy
+        ? '<span class="spinner" aria-hidden="true"></span>' + (label || "Đang xử lý…")
+        : (state.mode === "batch" ? "Format tất cả &amp; tải .zip" : "Đọc &amp; kiểm tra");
+    }
+
+    function setFiles(files) {
+      state.files = files || [];
+      var area = $("upload-area");
+      var list = $("batch-list");
+      list.innerHTML = "";
+
+      if (!state.files.length) {
+        area.classList.remove("has-file");
+        $("file-input").value = "";
+      } else if (state.mode === "batch") {
+        area.classList.remove("has-file");
+        state.files.forEach(function (file) {
+          var row = document.createElement("div");
+          row.className = "batch-item";
+          var name = document.createElement("span");
+          name.className = "n";
+          name.textContent = file.name;
+          var size = document.createElement("span");
+          size.className = "s";
+          size.textContent = fmtSize(file.size);
+          row.appendChild(name);
+          row.appendChild(size);
+          list.appendChild(row);
+        });
+      } else {
+        var file = state.files[0];
+        area.classList.add("has-file");
+        $("file-name").textContent = file.name;
+        $("file-size").textContent = fmtSize(file.size);
+        $("file-icon").textContent = (file.name.split(".").pop() || "?").toUpperCase().slice(0, 4);
+        state.stem = file.name.replace(/\.[^.]+$/, "") || "de-thi";
+      }
+
+      $("btn-reset").hidden = !state.files.length;
+      setBusy(false);
+      showAlert($("alert"), "");
     }
 
     function setMode(mode) {
-      currentMode = mode;
-      const c = MODES[mode];
-      fileInput.accept = c.accept;
-      uploadHint.textContent = c.hint;
-      modeNote.textContent = c.note;
-      fmtTags.innerHTML = c.tags;
-      paperTabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
-      setFile(null);
+      state.mode = mode;
+      var config = MODES[mode];
+      var input = $("file-input");
+      input.accept = config.accept;
+      input.multiple = config.multiple;
+      $("upload-hint").textContent = config.hint;
+      $("mode-note").textContent = config.note;
+      $("fmt-tags").innerHTML = config.tags.map(function (t) {
+        return '<span class="fmt-tag">' + t + "</span>";
+      }).join("");
+
+      Array.prototype.forEach.call(document.querySelectorAll(".paper-tab"), function (tab) {
+        var active = tab.dataset.mode === mode;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      $("btn-quick").hidden = mode === "batch";
+      setFiles([]);
+      refreshOcrNotice();
     }
 
-    function setFile(file) {
-      selectedFile = file;
-      if (file) {
-        uploadArea.classList.add("has-file");
-        fileName.textContent = file.name;
-        fileSize.textContent = fmtSize(file.size);
-        fileIcon.textContent = file.name.split(".").pop().toUpperCase();
-      } else {
-        uploadArea.classList.remove("has-file");
-        fileInput.value = "";
+    var ocrInfo = null;
+    function refreshOcrNotice() {
+      var box = $("ocr-status");
+      if (!ocrInfo || state.mode === "document" || ocrInfo.available && !(ocrInfo.missing || []).length) {
+        box.classList.remove("show");
+        return;
       }
-      btnSubmit.disabled = !file;
-      showAlert("");
+      box.classList.add("show");
+      box.textContent = ocrInfo.message;
     }
 
-    paperTabs.forEach(tab => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
-    fileInput.addEventListener("change", () => setFile(fileInput.files[0] || null));
+    /* ── network actions ─────────────────────────────────── */
 
-    uploadArea.addEventListener("dragenter", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
-    uploadArea.addEventListener("dragover", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
-    uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag"));
-    uploadArea.addEventListener("drop", e => {
-      e.preventDefault();
-      uploadArea.classList.remove("drag");
-      if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
-    });
-
-    btnReset.addEventListener("click", () => setFile(null));
-    btnClear.addEventListener("click", e => { e.stopPropagation(); setFile(null); });
-
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-      if (!selectedFile) return;
-
-      btnSubmit.disabled = true;
-      btnSubmit.classList.add("loading");
-      btnSubmit.textContent = currentMode === "image" ? "Đang OCR..." : "Đang xử lý...";
-      showAlert(currentMode === "image" ? "Đang nhận dạng chữ từ ảnh..." : "Đang format file...", "inf");
+    async function runParse() {
+      var formData = new FormData();
+      formData.append("file", state.files[0]);
+      setBusy(true, state.mode === "image" ? "Đang OCR…" : "Đang đọc file…");
+      showAlert($("alert"), "Đang đọc và nhận diện câu hỏi…", "inf");
 
       try {
-        const fd = new FormData();
-        fd.append("file", selectedFile);
-        const settings = getSettings();
-        Object.entries(settings).forEach(([k, v]) => fd.append(k, v));
-        const res = await fetch("/api/format", { method: "POST", body: fd });
+        var response = await fetch("/api/parse", { method: "POST", body: formData });
+        if (!response.ok) throw new Error(await errorFrom(response));
+        var data = await response.json();
 
-        if (!res.ok) {
-          const text = await res.text();
-          let msg = "Không thể xử lý file.";
-          try {
-            const j = JSON.parse(text);
-            msg = typeof j.detail === "string" ? j.detail
-              : Array.isArray(j.detail) ? j.detail.map(i => i.msg || i).join(", ")
-              : String(j.detail || msg);
-          } catch { if (text) msg = text; }
-          throw new Error(msg);
-        }
+        state.blocks = data.blocks;
+        state.pristine = cloneJSON(data.blocks);
+        state.raw = data.raw || [];
+        state.stem = data.stem || "de-thi";
+        state.edits = 0;
+        $("chip-edited").textContent = "Chưa sửa gì";
+        $("chip-edited").className = "chip";
 
-        const blob = await res.blob();
-        const cd = res.headers.get("Content-Disposition") || "";
-        const m1 = cd.match(/filename\*=UTF-8''([^;]+)/i);
-        const m2 = cd.match(/filename="([^"]+)"/i);
-        const name = m1 ? decodeURIComponent(m1[1]) : m2 ? m2[1] : "formatted.docx";
+        renderSummary(data.summary, data.used_ocr);
+        renderReview();
+        renderPreview();
 
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        a.click();
-        URL.revokeObjectURL(a.href);
+        $("review-wrap").hidden = false;
+        $("export-wrap").hidden = false;
+        $("btn-view-before").disabled = false;
+        $("review-meta").textContent =
+          "Đọc từ " + data.filename + (data.used_ocr ? " bằng OCR" : "") +
+          ". Sửa trực tiếp bên dưới rồi xuất file — mọi thay đổi áp dụng ngay vào bản Word.";
 
-        showAlert("Xong! File Word đã được tải xuống.", "ok");
-      } catch (err) {
-        showAlert(err.message || "Đã xảy ra lỗi.", "err");
+        setStep(2);
+        showAlert($("alert"), "Đã đọc xong: " + data.summary.questions + " câu hỏi. Soát lại bên dưới nhé.", "ok");
+        $("review-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        showAlert($("alert"), error.message || "Không đọc được file.", "err");
       } finally {
-        btnSubmit.classList.remove("loading");
-        btnSubmit.textContent = "Chuyển đổi & tải Word";
-        btnSubmit.disabled = !selectedFile;
+        setBusy(false);
       }
-    });
+    }
+
+    async function runQuickFormat() {
+      var formData = new FormData();
+      formData.append("file", state.files[0]);
+      formData.append("settings", JSON.stringify(collectSettings()));
+      setBusy(true, "Đang format…");
+      showAlert($("alert"), "Đang tạo file Word…", "inf");
+
+      try {
+        var response = await fetch("/api/format", { method: "POST", body: formData });
+        if (!response.ok) throw new Error(await errorFrom(response));
+        var blob = await response.blob();
+        download(blob, filenameFrom(response, state.stem + "_formatted.docx"));
+        setStep(3);
+        showAlert($("alert"), "Xong! File Word đã được tải xuống.", "ok");
+      } catch (error) {
+        showAlert($("alert"), error.message || "Không thể tạo file.", "err");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function runBatch() {
+      var formData = new FormData();
+      state.files.forEach(function (file) { formData.append("files", file); });
+      formData.append("settings", JSON.stringify(collectSettings()));
+      setBusy(true, "Đang format " + state.files.length + " file…");
+      showAlert($("alert"), "Đang xử lý hàng loạt…", "inf");
+
+      try {
+        var response = await fetch("/api/batch", { method: "POST", body: formData });
+        if (!response.ok) throw new Error(await errorFrom(response));
+        var blob = await response.blob();
+        download(blob, filenameFrom(response, "formatwords_batch.zip"));
+        setStep(3);
+        showAlert($("alert"), "Xong! Kiểm tra file _bao-cao.json trong .zip để xem từng file.", "ok");
+      } catch (error) {
+        showAlert($("alert"), error.message || "Không thể xử lý.", "err");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function runExport(kind) {
+      var box = $("export-alert");
+      if (!state.blocks || !state.blocks.length) {
+        showAlert(box, "Chưa có nội dung nào để xuất.", "err");
+        return;
+      }
+
+      var formData = new FormData();
+      formData.append("blocks", JSON.stringify(state.blocks));
+      formData.append("settings", JSON.stringify(collectSettings()));
+      formData.append("filename", state.stem);
+
+      var url = "/api/export";
+      var fallback = state.stem + "_formatted.docx";
+
+      if (kind === "variants") {
+        url = "/api/variants";
+        fallback = state.stem + "_bo-ma-de.zip";
+        formData.append("count", $("variant_count").value || "4");
+        formData.append("first_code", $("first_code").value || "101");
+        formData.append("shuffle_questions", $("shuffle_questions").value);
+        formData.append("shuffle_answers", $("shuffle_answers").value);
+      }
+
+      showAlert(box, "Đang tạo file…", "inf");
+      try {
+        var response = await fetch(url, { method: "POST", body: formData });
+        if (!response.ok) throw new Error(await errorFrom(response));
+        var blob = await response.blob();
+        download(blob, filenameFrom(response, fallback));
+        setStep(3);
+        showAlert(box, kind === "variants" ? "Đã tải bộ mã đề (.zip)." : "Đã tải file Word.", "ok");
+      } catch (error) {
+        showAlert(box, error.message || "Không thể tạo file.", "err");
+      }
+    }
+
+    /* ── wiring ──────────────────────────────────────────── */
+
+    function bind() {
+      Array.prototype.forEach.call(document.querySelectorAll(".paper-tab"), function (tab) {
+        tab.addEventListener("click", function () { setMode(tab.dataset.mode); });
+      });
+
+      $("file-input").addEventListener("change", function (event) {
+        setFiles(Array.prototype.slice.call(event.target.files || []));
+      });
+
+      var area = $("upload-area");
+      ["dragenter", "dragover"].forEach(function (type) {
+        area.addEventListener(type, function (event) {
+          event.preventDefault();
+          area.classList.add("drag");
+        });
+      });
+      area.addEventListener("dragleave", function () { area.classList.remove("drag"); });
+      area.addEventListener("drop", function (event) {
+        event.preventDefault();
+        area.classList.remove("drag");
+        var dropped = Array.prototype.slice.call(event.dataTransfer.files || []);
+        if (!dropped.length) return;
+        setFiles(state.mode === "batch" ? dropped : dropped.slice(0, 1));
+      });
+
+      $("form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!state.files.length) return;
+        if (state.mode === "batch") runBatch();
+        else runParse();
+      });
+
+      $("btn-quick").addEventListener("click", function () {
+        if (state.files.length) runQuickFormat();
+      });
+      $("btn-reset").addEventListener("click", function () { setFiles([]); });
+      $("btn-clear").addEventListener("click", function (event) {
+        event.stopPropagation();
+        setFiles([]);
+      });
+
+      $("btn-sample").addEventListener("click", async function () {
+        showAlert($("alert"), "Đang tải đề mẫu…", "inf");
+        try {
+          var response = await fetch("/api/sample");
+          if (!response.ok) throw new Error("Không tải được đề mẫu.");
+          var blob = await response.blob();
+          var file = new File([blob], "de-thi-mau.docx", { type: blob.type });
+          setMode("document");
+          setFiles([file]);
+          showAlert($("alert"), "Đã nạp đề mẫu — bấm “Đọc & kiểm tra” để xem thử.", "ok");
+        } catch (error) {
+          showAlert($("alert"), error.message, "err");
+        }
+      });
+
+      $("btn-filter-warn").addEventListener("click", function () {
+        state.filterWarn = !state.filterWarn;
+        this.classList.toggle("active", state.filterWarn);
+        renderReview();
+      });
+      $("btn-collapse-text").addEventListener("click", function () {
+        state.hideText = !state.hideText;
+        this.classList.toggle("active", state.hideText);
+        this.textContent = state.hideText ? "Hiện dòng văn bản" : "Ẩn dòng văn bản";
+        renderReview();
+      });
+
+      $("btn-view-after").addEventListener("click", function () {
+        state.view = "after";
+        this.classList.add("active");
+        $("btn-view-before").classList.remove("active");
+        renderPreview();
+      });
+      $("btn-view-before").addEventListener("click", function () {
+        state.view = "before";
+        this.classList.add("active");
+        $("btn-view-after").classList.remove("active");
+        renderPreview();
+      });
+
+      $("btn-export").addEventListener("click", function () { runExport("single"); });
+      $("btn-variants").addEventListener("click", function () { runExport("variants"); });
+
+      var specForm = $("spec-form");
+      specForm.addEventListener("input", function () {
+        persistSettings();
+        rebuildRuler();
+        schedulePreview();
+      });
+      specForm.addEventListener("change", function () {
+        persistSettings();
+        rebuildRuler();
+        schedulePreview();
+      });
+
+      $("margin-preset").addEventListener("change", function () {
+        if (!this.value) return;
+        ["margin_top_cm", "margin_bottom_cm", "margin_left_cm", "margin_right_cm"].forEach(function (key) {
+          $(key).value = this.value;
+        }, this);
+        this.value = "";
+        persistSettings();
+        rebuildRuler();
+        renderPreview();
+      });
+
+      $("btn-reset-spec").addEventListener("click", function () {
+        if (state.defaults) applySettings(state.defaults);
+        persistSettings();
+      });
+
+      $("btn-save-preset").addEventListener("click", function () {
+        var name = prompt("Đặt tên cho mẫu thông số này:", "Mẫu của tôi");
+        if (!name) return;
+        var presets = readPresets();
+        presets[name] = collectSettings();
+        writePresets(presets);
+        alert('Đã lưu mẫu "' + name + '".');
+      });
+
+      $("btn-load-preset").addEventListener("click", function () {
+        var presets = readPresets();
+        var names = Object.keys(presets);
+        if (!names.length) { alert("Chưa có mẫu nào được lưu."); return; }
+        var name = prompt("Mẫu đã lưu:\n· " + names.join("\n· ") + "\n\nGõ tên mẫu muốn dùng:", names[0]);
+        if (!name || !presets[name]) return;
+        applySettings(presets[name]);
+        persistSettings();
+      });
+
+      $("btn-export-preset").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(collectSettings(), null, 2)], { type: "application/json" });
+        download(blob, "formatwords-thong-so.json");
+      });
+
+      $("btn-import-preset").addEventListener("click", function () { $("preset-file").click(); });
+      $("preset-file").addEventListener("change", function (event) {
+        var file = (event.target.files || [])[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            applySettings(JSON.parse(String(reader.result)));
+            persistSettings();
+          } catch (e) {
+            alert("File JSON không hợp lệ.");
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+      });
+
+      bindRulerDrag();
+    }
+
+    async function loadCapabilities() {
+      try {
+        var response = await fetch("/api/capabilities");
+        if (!response.ok) return;
+        var data = await response.json();
+
+        state.defaults = data.defaults;
+        state.maxUploadMb = data.max_upload_mb;
+        $("chip-limit").textContent = "Tối đa " + data.max_upload_mb + " MB · " + data.max_batch_files + " file/lần";
+
+        var fontSelect = $("font_name");
+        fontSelect.innerHTML = data.fonts.map(function (font) {
+          return '<option value="' + font + '">' + font + "</option>";
+        }).join("");
+
+        applySettings(data.defaults);
+        restoreSettings();
+
+        ocrInfo = data.ocr;
+        refreshOcrNotice();
+      } catch (e) {
+        /* offline defaults already in the markup */
+      }
+    }
+
+    /* Occasional gust of wind across the papers — skipped for reduced motion. */
+    function windLoop() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var stack = document.querySelector(".paper-stack");
+      if (!stack) return;
+      function gust() {
+        stack.classList.add("wind-burst");
+        setTimeout(function () { stack.classList.remove("wind-burst"); }, 1400);
+        setTimeout(gust, 24000 + Math.random() * 26000);
+      }
+      setTimeout(gust, 12000 + Math.random() * 10000);
+    }
+
+    bind();
+    setMode("document");
+    rebuildRuler();
+    renderPreview();
+    loadCapabilities();
+    windLoop();
+  })();
   </script>
 </body>
 </html>
